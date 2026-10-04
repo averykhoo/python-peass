@@ -3,6 +3,38 @@
 Open work only. Settled items — landed fixes, closed investigations, declined options —
 live in `ARCHIVE.md`.
 
+> ## ⚠ BRANCH `adhoc-microphone-array/per-source-interference` — LOCAL ONLY: do not push, PR or release (2026-10-04)
+>
+> **What it is:** one feature commit, `cc0dedd` (`feat: optionally return the
+> interference split by source`), on top of `main` at `219d0d3`.
+> - `DecompositionConfiguration.return_interference_by_source` returns
+>   `DecomposedWaveforms.interference_by_source`: the joint projection's term per
+>   non-target source, which sums exactly to `interference`.
+> - It is in both backends, with tests in `tests/unit/test_interference_by_source.py`,
+>   and the README's Quick Start gains section 4.
+>
+> **Why:** it was requested from the sibling repo `adhoc-microphone-array`, which
+> needs to split an extracted talker into each other talker plus noise. That
+> repo tracks it as `HANDOFF.md` item `peass-nway` and its decision D-20, and it
+> pins `python-peass==2.0.1.5` from PyPI until a release carries this.
+>
+> **Verified 2026-10-04:**
+> - suite `637 passed, 49 skipped, 4 deselected` (630 before, plus the 7 new);
+>   `pytest -m oracle` `4 passed`;
+> - five sabotages of the new code each went red;
+> - the default four components are unchanged bit-for-bit.
+>
+> **The owner decides** pushing, opening a PR, merging, the version bump and the
+> PyPI release. **Nothing here is approved for any of them.** A session that finds
+> this banner must not push or release on its own. Ask first, then remove this
+> banner once the branch is merged or dropped.
+>
+> **Not checked:** CI on GitHub, since nothing was pushed, and the Python 3.12
+> and 3.14 legs (local env: 3.10).
+>
+> The 2026-08-18 banner below predates this branch. The tree was clean when
+> this branch was cut, so that banner looks stale; it was left as found.
+
 > ## ⚠ PROCESS STATE — the branch is PUSHED; everything from 2026-08-18 is UNCOMMITTED
 >
 > **This replaces the "COMMITTED, NOT PUSHED" banner, which is stale in both halves: the
