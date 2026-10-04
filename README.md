@@ -159,6 +159,42 @@ true_target, target_distortion, interference, artifacts = (
 )
 ```
 
+### 4. Interference Split by Source
+
+PEASS fits the estimate against all sources jointly and keeps one term per source.
+Stock PEASS sums the non-target terms into a single `interference`; with
+`return_interference_by_source=True` they are also returned one per source, so a
+mixture of several talkers plus noise can be told apart:
+
+```python
+import numpy as np
+from peass import decompose_distortion_components, DecompositionConfiguration
+
+# target first, then every other source in any order
+sources = [target_array, talker_2_array, talker_3_array, noise_array]
+config = DecompositionConfiguration(return_interference_by_source=True)
+result = decompose_distortion_components(sources, estimate_array,
+                                         configuration=config, sampling_frequency_hz=16000.0)
+
+parts = result.waveforms.interference_by_source  # (samples, channels, len(sources) - 1)
+talker_2, talker_3, noise = (parts[:, :, j] for j in range(3))
+assert np.allclose(parts.sum(axis=2), result.waveforms.interference)
+```
+
+- **Additive and free:** the parts add up to `interference`, and they cost no
+  extra projection, only one more synthesis pass per source.
+- **Groups:** to treat several references as one (for example noise recorded
+  at several microphones), sum their parts.
+- **Default behaviour:** the four standard components are unchanged
+  bit-for-bit.
+- **Not supported with `use_two_stage_projection=True`,** which re-projects the
+  target on its own so the parts would no longer add up. Asking for both
+  raises.
+- **Not part of MATLAB PEASS,** and the perceptual scores (OPS/TPS/IPS/APS)
+  are still computed from the four standard components only.
+- **File mode** also writes `<stem>_eInterf1.wav`, `<stem>_eInterf2.wav`, ...
+  in source order.
+
 ---
 
 ## Scientific Highlights
