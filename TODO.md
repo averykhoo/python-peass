@@ -35,6 +35,23 @@ live in `ARCHIVE.md`.
 > The 2026-08-18 banner below predates this branch. The tree was clean when
 > this branch was cut, so that banner looks stale; it was left as found.
 
+## doc fixes owed (cross-repo context-framework audit, 2026-10-07)
+
+Recorded by an audit session run from outside this repo, not a session here. Owner's
+instruction: deal with these.
+
+* **Resolve the stale 2026-08-18 process state.** There are two copies: the
+  `⚠ PROCESS STATE` banner just below, and `## process state — read before touching
+  anything` near the bottom of this file. Both say the 2026-08-18 work is uncommitted on
+  `perf/2026-08-12-decomposition`. On 2026-10-07 the tree is clean on
+  `adhoc-microphone-array/per-source-interference`. Check where that work landed in git,
+  keep the durable facts (the frozen baseline at `e960c5e`, the measured A/B figures),
+  and delete the rest. Keep one process-state block, at the top, as `CLAUDE.md` says.
+* **Trim `CLAUDE.md` to repo-specific rules.** It restates the global conda/bare-python
+  and push rules from `~/.claude/CLAUDE.md`. Replace those with a pointer and keep only
+  the stricter, repo-specific parts, such as the per-step go-ahead and the cross-repo
+  branch banner rule.
+
 > ## ⚠ PROCESS STATE — the branch is PUSHED; everything from 2026-08-18 is UNCOMMITTED
 >
 > **This replaces the "COMMITTED, NOT PUSHED" banner, which is stale in both halves: the
