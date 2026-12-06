@@ -35,7 +35,8 @@ class DecomposedWaveforms:
     # Only with DecompositionConfiguration.return_interference_by_source: one
     # interference component per non-target source, shape (samples, channels,
     # sources - 1), in the order of the inputs after the target. Summed over the
-    # last axis it equals `interference`.
+    # last axis it equals `interference` up to floating-point rounding (~1e-15
+    # relative), not bit-for-bit.
     interference_by_source: TensorOrArray | None = None
 
 
@@ -93,6 +94,16 @@ class DecompositionConfiguration:
     # projection: with use_two_stage_projection the target is re-projected on its
     # own, the joint fit's terms no longer add up to `interference`, and asking
     # for both raises in `__post_init__`. Not part of MATLAB PEASS.
+    # Caveats (README Quick Start section 4):
+    # - A part is meaningful only when the references are linearly independent
+    #   within the filter span. Collinear references (one noise recorded at several
+    #   microphones) give large parts that cancel; only their sum is meaningful, so
+    #   pass such a group as one summed reference.
+    # - The filter length is min(filter_length_seconds, frame / channels / sources / 3),
+    #   as in MATLAB, so adding a reference changes every component: parts from calls
+    #   with different reference sets are not comparable.
+    # - predict_perceptual_evaluation_scores pays the sources - 1 extra syntheses
+    #   too, and exposes the parts only through return_decomposition.
     return_interference_by_source: bool = False
 
     def __post_init__(self) -> None:

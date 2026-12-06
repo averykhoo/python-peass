@@ -181,17 +181,37 @@ talker_2, talker_3, noise = (parts[:, :, j] for j in range(3))
 assert np.allclose(parts.sum(axis=2), result.waveforms.interference)
 ```
 
-- **Additive and free:** the parts add up to `interference`, and they cost no
-  extra projection, only one more synthesis pass per source.
-- **Groups:** to treat several references as one (for example noise recorded
-  at several microphones), sum their parts.
-- **Default behaviour:** the four standard components are unchanged
-  bit-for-bit.
+- **Additive:** the parts add up to `interference` up to floating-point
+  rounding (~1e-15 relative, not bit-for-bit). They cost no extra projection,
+  only one more synthesis pass per non-target source.
+- **Faster than one call per target:** one split call gives every source's part;
+  part `k` equals `true_target + target_distortion` of a call with source `k`
+  first, to ~1e-12 to 1e-9 relative (rounding grows with the clip length), not
+  bitwise. Measured 2026-12-06 on 60 s mono clips with 5 sources, numpy, 2 BLAS
+  threads: one split call was 3.70x faster than 5 calls at 8 kHz and 4.15x at
+  16 kHz, with relative L2 differences of 4.7e-13 and 1.4e-11
+  (`benchmarks/per_source_speed.py`).
+- **References must be linearly independent within the filter span.** Each
+  part is one block of a joint least-squares fit, so it is meaningful only
+  when no reference is (close to) a filtered copy of the others. Collinear
+  references, such as one noise recorded at several microphones, give large
+  parts that cancel each other; only their sum is meaningful. Pass such a group
+  as **one** reference (sum the recordings), not as several.
+- **Parts depend on the reference set.** As in MATLAB, the filter length is
+  `min(filter_length_seconds, frame_length / channels / sources / 3)`, so with
+  more references (more than 4 channels x sources at the defaults) the filter
+  shortens and every component changes. Parts from calls with different
+  reference sets are not comparable.
+- **Default behaviour:** with the flag off, the four standard components are
+  unchanged bit-for-bit.
 - **Not supported with `use_two_stage_projection=True`,** which re-projects the
   target on its own so the parts would no longer add up. Asking for both
   raises.
 - **Not part of MATLAB PEASS,** and the perceptual scores (OPS/TPS/IPS/APS)
-  are still computed from the four standard components only.
+  are still computed from the four standard components only. With the flag on,
+  `predict_perceptual_evaluation_scores` still pays the extra syntheses, and the
+  parts are reachable only with `return_decomposition=True`
+  (`scores.decomposition_waveforms.interference_by_source`).
 - **File mode** also writes `<stem>_eInterf1.wav`, `<stem>_eInterf2.wav`, ...
   in source order.
 

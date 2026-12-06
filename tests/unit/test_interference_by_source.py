@@ -117,6 +117,9 @@ def test_file_mode_writes_one_interference_file_per_source(tmp_path):
         assert np.corrcoef(data[:, 0], result.waveforms.interference_by_source[:, 0, j])[0, 1] > 0.999
 
 
+_TORCH_PARITY_TOL = 1e-9
+
+
 @pytest.mark.unit
 def test_torch_backend_agrees_with_numpy():
     torch = pytest.importorskip("torch")
@@ -128,9 +131,73 @@ def test_torch_backend_agrees_with_numpy():
     parts = got.interference_by_source.detach().cpu().numpy()
     assert parts.shape == ref.interference_by_source.shape
     assert float((got.interference_by_source.sum(-1) - got.interference).abs().max()) < 1e-10
+    # Amplitudes, not correlation: a correlation bar is blind to scale and to a few
+    # per cent of one part moved into another. Per part, max|numpy - torch| over
+    # max|numpy|: measured 2026-12-06 at 4.9e-13 .. 1.2e-12; the bar is ~800x above.
     for c in range(2):
         for j in range(2):
-            assert np.corrcoef(parts[:, c, j], ref.interference_by_source[:, c, j])[0, 1] > 0.9999, (c, j)
+            want = ref.interference_by_source[:, c, j]
+            dev = np.max(np.abs(parts[:, c, j] - want)) / np.max(np.abs(want))
+            assert dev <= _TORCH_PARITY_TOL, (c, j, dev)
     stock = decompose_distortion_components([torch.from_numpy(s) for s in srcs], torch.from_numpy(est),
                                             sampling_frequency_hz=FS).waveforms
     assert stock.interference_by_source is None
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("backend", ["numpy", "torch"])
+@pytest.mark.parametrize("n_channels", [1, 2])
+def test_target_only_gives_an_empty_split(backend, n_channels):
+    """K = 1 (no other source): an empty (samples, channels, 0) array in both
+    backends, and the four standard components as without the flag."""
+    srcs, est, _ = _sources(n_channels, seconds=1.0)
+    srcs = srcs[:1]
+    if backend == "torch":
+        torch = pytest.importorskip("torch")
+        srcs, est = [torch.from_numpy(s) for s in srcs], torch.from_numpy(est)
+        def to_np(x):
+            return x.detach().cpu().numpy()
+    else:
+        def to_np(x):
+            return x
+    stock = decompose_distortion_components(srcs, est, sampling_frequency_hz=FS).waveforms
+    split = decompose_distortion_components(
+        srcs, est, configuration=DecompositionConfiguration(return_interference_by_source=True),
+        sampling_frequency_hz=FS).waveforms
+    parts = split.interference_by_source
+    assert tuple(parts.shape) == (est.shape[0], n_channels, 0)
+    assert parts.dtype == split.interference.dtype
+    if backend == "torch":
+        assert parts.device == split.interference.device
+    for k in PARTS:
+        assert np.array_equal(to_np(getattr(stock, k)), to_np(getattr(split, k))), k
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("backend", ["numpy", "torch"])
+@pytest.mark.parametrize("bad", ["two_stage", "two_estimates"])
+def test_band_level_refusal_comes_before_any_projection(backend, bad, monkeypatch):
+    """The band-level routine refuses two-stage or several estimates before it
+    computes a projection, so a refused call wastes no work."""
+    rng = np.random.default_rng(2)
+    sources = rng.standard_normal((300, 1, 3))
+    n_est = 2 if bad == "two_estimates" else 1
+    estimate = rng.standard_normal((300, 1, n_est))
+    if backend == "torch":
+        torch = pytest.importorskip("torch")
+        import peass.backend_torch.decomposition as mod
+        fn = mod.extract_target_spatial_distortion_interference_artifacts_torch
+        projector = "perform_time_varying_least_squares_projection_torch"
+        sources, estimate = torch.from_numpy(sources), torch.from_numpy(estimate)
+    else:
+        import peass.backend_numpy.decomposition as mod
+        fn = mod.extract_target_spatial_distortion_interference_artifacts
+        projector = "perform_time_varying_least_squares_projection"
+
+    def no_projection(*args, **kwargs):
+        raise AssertionError("projection computed before the refusal")
+
+    monkeypatch.setattr(mod, projector, no_projection)
+    with pytest.raises(ValueError, match="one-stage"):
+        fn(sources, estimate, 5, 60, 15, use_two_stage_projection=(bad == "two_stage"),
+           return_interference_by_source=True)

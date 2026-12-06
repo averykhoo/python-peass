@@ -314,10 +314,17 @@ def extract_target_spatial_distortion_interference_artifacts_torch(
 
     With `return_interference_by_source` a fifth tensor is returned: the joint
     projection's term for each non-target source, (samples, channels, sources - 1),
-    summing to `interference` (one estimate, one-stage projection only).
+    summing to `interference` up to floating-point rounding (~1e-15 relative; one
+    estimate, one-stage projection only: anything else raises before any projection
+    is computed).
     """
     total_samples, num_channels, num_sources = true_sources.shape
     num_estimates = source_estimates.shape[2] if source_estimates.dim() > 2 else 1
+    if return_interference_by_source and (use_two_stage_projection or num_estimates != 1):
+        raise ValueError(
+            "interference by source needs one estimate and the one-stage projection; "
+            "otherwise the per-source terms do not sum to the interference."
+        )
     if source_estimates.dim() == 2:
         source_estimates = source_estimates.unsqueeze(2)
 
@@ -371,11 +378,6 @@ def extract_target_spatial_distortion_interference_artifacts_torch(
     # multi-estimate support is ever added, these reshapes must be reworked to
     # preserve the estimate-major layout, or the channels will be scrambled.
     if return_interference_by_source:
-        if use_two_stage_projection or num_estimates != 1:
-            raise ValueError(
-                "interference by source needs one estimate and the one-stage projection; "
-                "otherwise the per-source terms do not sum to the interference."
-            )
         interference_by_source = projected_signals[:, :, 1:]
 
     true_ref_3d = true_ref.reshape(total_samples, num_channels, num_estimates)
@@ -772,8 +774,13 @@ def decompose_distortion_components(
         subband_artif_batched, analyzer, half_length_factor=resample_factor).transpose(0, 1)
 
     synth_by_source = None
-    if by_source:
-        # One batched synthesis per source; synthesis is linear, so these sum to synth_i.
+    if by_source and S == 1:
+        # Target only: no non-target source, so an empty (N, C, 0) array, as in NumPy
+        # (torch.stack refuses an empty list).
+        synth_by_source = torch.zeros((N_samples, C, 0), dtype=synth_i.dtype, device=synth_i.device)
+    elif by_source:
+        # One batched synthesis per source; synthesis is linear, so these sum to synth_i
+        # up to floating-point rounding.
         synth_by_source = torch.stack([
             clip_pad(run_auditory_synthesis_filterbank_torch(
                 [decomp_by_source[b][:, :, j].transpose(0, 1) for b in range(num_bands)],

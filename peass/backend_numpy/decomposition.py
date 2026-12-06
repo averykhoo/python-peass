@@ -449,11 +449,17 @@ def extract_target_spatial_distortion_interference_artifacts(
 
     With `return_interference_by_source` a fifth array is returned: the joint
     projection's term for each non-target source, shape (samples, channels,
-    sources - 1). Summed over the last axis it is exactly `interference` (one
-    estimate, one-stage projection; anything else raises).
+    sources - 1). Summed over the last axis it equals `interference` up to
+    floating-point rounding (~1e-15 relative; one estimate, one-stage projection;
+    anything else raises before any projection is computed).
     """
     total_samples, num_channels, num_sources = true_sources.shape
     num_estimates = source_estimates.shape[2] if len(source_estimates.shape) > 2 else 1
+    if return_interference_by_source and (use_two_stage_projection or num_estimates != 1):
+        raise ValueError(
+            "interference by source needs one estimate and the one-stage projection; "
+            "otherwise the per-source terms do not sum to the interference."
+        )
     if len(source_estimates.shape) == 2:
         source_estimates = source_estimates[:, :, np.newaxis]
 
@@ -508,11 +514,6 @@ def extract_target_spatial_distortion_interference_artifacts(
     artifacts = estimates_reshaped - true_reference - spatial_distortion - interference
 
     if return_interference_by_source:
-        if use_two_stage_projection or num_estimates != 1:
-            raise ValueError(
-                "interference by source needs one estimate and the one-stage projection; "
-                "otherwise the per-source terms do not sum to the interference."
-            )
         interference_by_source = projected_signals[:, :, 1:]
 
     true_reference_3d = true_reference.reshape((total_samples, num_channels, num_estimates), order='F')
@@ -1049,7 +1050,8 @@ def decompose_distortion_components(
 
     synthesized_by_source = None
     if by_source:
-        # Synthesis is linear, so these sum to `synthesized_interference`.
+        # Synthesis is linear, so these sum to `synthesized_interference` up to
+        # floating-point rounding (~1e-15 relative).
         synthesized_by_source = np.zeros((original_samples_length, number_of_channels, number_of_sources - 1))
         for source_idx in range(number_of_sources - 1):
             for channel_idx in range(number_of_channels):
