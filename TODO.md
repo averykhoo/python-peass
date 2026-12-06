@@ -3,31 +3,58 @@
 Open work only. Settled items — landed fixes, closed investigations, declined options —
 live in `ARCHIVE.md`.
 
-> ## ⚠ BRANCH `adhoc-microphone-array/per-source-interference` — LOCAL ONLY: do not push, PR or release (2026-10-04)
+> ## ⚠ BRANCH `adhoc-microphone-array/per-source-interference` — LOCAL ONLY: do not push, PR or release (2026-10-04; updated 2026-12-06)
 >
-> **What it is:** one feature commit, `cc0dedd` (`feat: optionally return the
-> interference split by source`), on top of `main` at `219d0d3`.
-> - `DecompositionConfiguration.return_interference_by_source` returns
->   `DecomposedWaveforms.interference_by_source`: the joint projection's term per
->   non-target source, which sums exactly to `interference`.
-> - It is in both backends, with tests in `tests/unit/test_interference_by_source.py`,
->   and the README's Quick Start gains section 4.
+> **What it holds**, on top of `main` at `219d0d3`, all local, nothing pushed:
+> - `cc0dedd` (`feat: optionally return the interference split by source`):
+>   `DecompositionConfiguration.return_interference_by_source` returns
+>   `DecomposedWaveforms.interference_by_source`, the joint projection's term per
+>   non-target source, summing to `interference` up to rounding (~1e-15 relative).
+>   Both backends; tests in `tests/unit/test_interference_by_source.py`; README
+>   Quick Start section 4.
+> - `2a8b726`, `33f0336`: docs (this banner, `CLAUDE.md`, the audit's doc fixes owed).
+> - `6a4d7a3`: independent validation harness,
+>   `tests/unit/test_interference_by_source_reference.py` (naive SVD least squares
+>   per band, known answers, target-order equivalence),
+>   `tests/regression/test_interference_by_source_matlab.py` (sum of parts vs the
+>   MATLAB gold `eInterf`; each part vs the `reference/` transcription, `oracle`),
+>   `benchmarks/per_source_speed.py`. 20 checks; 11 of 11 sabotages red.
+> - `28c9eea`: the review fixes below.
 >
-> **Why:** it was requested from the sibling repo `adhoc-microphone-array`, which
-> needs to split an extracted talker into each other talker plus noise. That
-> repo tracks it as `HANDOFF.md` item `peass-nway` and its decision D-20, and it
-> pins `python-peass==2.0.1.5` from PyPI until a release carries this.
+> **Why:** requested from the sibling repo `adhoc-microphone-array`, which needs to
+> split an extracted talker into each other talker plus noise (there: D-20, AD-4).
+> It pins `python-peass==2.0.1.5` from PyPI until a release carries this.
 >
-> **Verified 2026-10-04:**
-> - suite `637 passed, 49 skipped, 4 deselected` (630 before, plus the 7 new);
->   `pytest -m oracle` `4 passed`;
-> - five sabotages of the new code each went red;
-> - the default four components are unchanged bit-for-bit.
+> **Review, 2026-12-06** (an independent agent, for the sibling repo's AD-4):
+> **SOUND WITH FIXES**, no blockers. Semantics match MATLAB `extractTSIA` (each part
+> is one non-target block of the joint fit). Fixed in `28c9eea`: the torch backend
+> crashed with the flag on and only the target (K=1), now an empty
+> (samples, channels, 0) tensor as in NumPy; torch-vs-numpy parity compares
+> amplitudes (bar 1e-9 relative, measured <= 1.2e-12) instead of a correlation; the
+> two-stage / several-estimates refusal comes before any projection; README
+> caveats (parts need references linearly independent within the filter span, so
+> collinear ones go in as one summed reference; the filter length depends on
+> channels x sources, so parts from different reference sets are not comparable;
+> scoring with the flag on pays the extra syntheses); "exactly" -> "to rounding".
+> The review's 5 % sum-preserving misattribution was already red under `6a4d7a3`
+> in both backends (target-order test), so nothing was added for it beyond the
+> amplitude parity check. 5 of 5 new checks seen red under sabotage.
 >
-> **The owner decides** pushing, opening a PR, merging, the version bump and the
-> PyPI release. **Nothing here is approved for any of them.** A session that finds
-> this banner must not push or release on its own. Ask first, then remove this
-> banner once the branch is merged or dropped.
+> **Verified 2026-12-06** (Windows, Python 3.10, env `python-peass`):
+> - default output: the four components with the flag off are `np.array_equal`
+>   to `219d0d3` (16 arrays: numpy and torch, 16 kHz mono K=3 and 8 kHz stereo
+>   K=4), checked by the review on `cc0dedd` (flag off and on) and again after `28c9eea`;
+> - speed: one split call vs 5 per-target calls, 60 s mono, K=5, 2 BLAS threads:
+>   3.70x at 8 kHz, 4.15x at 16 kHz; part k vs `true_target + target_distortion`
+>   of a call with source k first: 4.7e-13 / 1.4e-11 relative L2 (not bitwise);
+> - gate at `28c9eea`: `pytest -q` 664 passed, 49 skipped, 5 deselected (rc 0);
+>   `pytest -q -m oracle` 5 passed (rc 0).
+>
+> **Ready for the owner's review. It WAITS ON THE OWNER'S GO for each of:** pushing,
+> opening a PR / merging, the version bump, and the PyPI release. **Nothing here is
+> approved for any of them.** A session that finds this banner must not push or
+> release on its own. Ask first, then remove this banner once the branch is merged
+> or dropped.
 >
 > **Not checked:** CI on GitHub, since nothing was pushed, and the Python 3.12
 > and 3.14 legs (local env: 3.10).
