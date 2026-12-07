@@ -3,127 +3,25 @@
 Open work only. Settled items — landed fixes, closed investigations, declined options —
 live in `ARCHIVE.md`.
 
-> ## ⚠ BRANCH `adhoc-microphone-array/per-source-interference` — LOCAL ONLY: do not push, PR or release (2026-10-04; updated 2026-12-06)
+> ## Process state (2026-12-07)
 >
-> **What it holds**, on top of `main` at `219d0d3`, all local, nothing pushed:
-> - `cc0dedd` (`feat: optionally return the interference split by source`):
->   `DecompositionConfiguration.return_interference_by_source` returns
->   `DecomposedWaveforms.interference_by_source`, the joint projection's term per
->   non-target source, summing to `interference` up to rounding (~1e-15 relative).
->   Both backends; tests in `tests/unit/test_interference_by_source.py`; README
->   Quick Start section 4.
-> - `2a8b726`, `33f0336`: docs (this banner, `CLAUDE.md`, the audit's doc fixes owed).
-> - `6a4d7a3`: independent validation harness,
->   `tests/unit/test_interference_by_source_reference.py` (naive SVD least squares
->   per band, known answers, target-order equivalence),
->   `tests/regression/test_interference_by_source_matlab.py` (sum of parts vs the
->   MATLAB gold `eInterf`; each part vs the `reference/` transcription, `oracle`),
->   `benchmarks/per_source_speed.py`. 20 checks; 11 of 11 sabotages red.
-> - `28c9eea`: the review fixes below.
->
-> **Why:** requested from the sibling repo `adhoc-microphone-array`, which needs to
-> split an extracted talker into each other talker plus noise (there: D-20, AD-4).
-> It pins `python-peass==2.0.1.5` from PyPI until a release carries this.
->
-> **Review, 2026-12-06** (an independent agent, for the sibling repo's AD-4):
-> **SOUND WITH FIXES**, no blockers. Semantics match MATLAB `extractTSIA` (each part
-> is one non-target block of the joint fit). Fixed in `28c9eea`: the torch backend
-> crashed with the flag on and only the target (K=1), now an empty
-> (samples, channels, 0) tensor as in NumPy; torch-vs-numpy parity compares
-> amplitudes (bar 1e-9 relative, measured <= 1.2e-12) instead of a correlation; the
-> two-stage / several-estimates refusal comes before any projection; README
-> caveats (parts need references linearly independent within the filter span, so
-> collinear ones go in as one summed reference; the filter length depends on
-> channels x sources, so parts from different reference sets are not comparable;
-> scoring with the flag on pays the extra syntheses); "exactly" -> "to rounding".
-> The review's 5 % sum-preserving misattribution was already red under `6a4d7a3`
-> in both backends (target-order test), so nothing was added for it beyond the
-> amplitude parity check. 5 of 5 new checks seen red under sabotage.
->
-> **Verified 2026-12-06** (Windows, Python 3.10, env `python-peass`):
-> - default output: the four components with the flag off are `np.array_equal`
->   to `219d0d3` (16 arrays: numpy and torch, 16 kHz mono K=3 and 8 kHz stereo
->   K=4), checked by the review on `cc0dedd` (flag off and on) and again after `28c9eea`;
-> - speed: one split call vs 5 per-target calls, 60 s mono, K=5, 2 BLAS threads:
->   3.70x at 8 kHz, 4.15x at 16 kHz; part k vs `true_target + target_distortion`
->   of a call with source k first: 4.7e-13 / 1.4e-11 relative L2 (not bitwise);
-> - gate at `28c9eea`: `pytest -q` 664 passed, 49 skipped, 5 deselected (rc 0);
->   `pytest -q -m oracle` 5 passed (rc 0).
->
-> **Ready for the owner's review. It WAITS ON THE OWNER'S GO for each of:** pushing,
-> opening a PR / merging, the version bump, and the PyPI release. **Nothing here is
-> approved for any of them.** A session that finds this banner must not push or
-> release on its own. Ask first, then remove this banner once the branch is merged
-> or dropped.
->
-> **Not checked:** CI on GitHub, since nothing was pushed, and the Python 3.12
-> and 3.14 legs (local env: 3.10).
->
-> The 2026-08-18 banner below predates this branch. The tree was clean when
-> this branch was cut, so that banner looks stale; it was left as found.
-
-## doc fixes owed (cross-repo context-framework audit, 2026-10-07)
-
-Recorded by an audit session run from outside this repo, not a session here. Owner's
-instruction: deal with these.
-
-* **Resolve the stale 2026-08-18 process state.** There are two copies: the
-  `⚠ PROCESS STATE` banner just below, and `## process state — read before touching
-  anything` near the bottom of this file. Both say the 2026-08-18 work is uncommitted on
-  `perf/2026-08-12-decomposition`. On 2026-10-07 the tree is clean on
-  `adhoc-microphone-array/per-source-interference`. Check where that work landed in git,
-  keep the durable facts (the frozen baseline at `e960c5e`, the measured A/B figures),
-  and delete the rest. Keep one process-state block, at the top, as `CLAUDE.md` says.
-* **Trim `CLAUDE.md` to repo-specific rules.** It restates the global conda/bare-python
-  and push rules from `~/.claude/CLAUDE.md`. Replace those with a pointer and keep only
-  the stricter, repo-specific parts, such as the per-step go-ahead and the cross-repo
-  branch banner rule.
-
-> ## ⚠ PROCESS STATE — the branch is PUSHED; everything from 2026-08-18 is UNCOMMITTED
->
-> **This replaces the "COMMITTED, NOT PUSHED" banner, which is stale in both halves: the
-> branch *is* pushed, and the tree is no longer fully committed.**
->
-> **What is on the branch, and it is pushed.** `perf/2026-08-12-decomposition`, base
-> `e960c5e`, **six commits, all of them pushed** — verified 2026-08-18,
-> `git ls-remote origin perf/2026-08-12-decomposition` returns `9f78864`:
->
-> | commit | contents |
-> | --- | --- |
-> | `f847817` | the `1e-15` solver ridge + the analysis-modulation fold |
-> | `6e0162d` | the float64 gammatone frequency grid |
-> | `72992d9` | the three `utils.py` items (Kaiser dedup, padless polyphase, fused split/pad) |
-> | `12f32ea` | the structural half-spectrum negative tests |
-> | `cd80f01` | the four re-derived parity bars |
-> | `9f78864` | docs — the 2026-08-17 verification pass |
->
-> The perf items are separated from the correctness fixes, so the near-exact `72992d9` can be
-> reverted on its own.
->
-> **What is not.** **Everything from 2026-08-18 is in the working tree only, and nothing has
-> been committed or pushed this session.** Three independent pieces of work:
->
-> - **P5, both halves** — `peass/backend_torch/{utils,decomposition,gammatone}.py`,
->   `tests/unit/backend_torch/{test_torch_utils,test_torch_decomposition,test_torch_gammatone}.py`
-> - **the `resample_filter_half_length_factor` guard** — `peass/config.py`,
->   `tests/unit/test_config.py`
-> - **the `hypothesis` oracle suite** — `tests/regression/test_reference_oracle_property.py`
->   (**untracked**), `pyproject.toml`, `requirements.txt`
->
-> Plus `TODO.md`, `ARCHIVE.md` and `README.md`. **Do not `git add -A`** if you intend to
-> commit these separately — they are three unrelated changes that happen to share a tree.
->
-> **Green**: `655 passed, 24 skipped, 4 deselected`; `pytest -m oracle -q` →
-> `4 passed, 679 deselected in 37.48s`.
->
-> **All three pieces are gate-verified and settled**; their write-ups are in `ARCHIVE.md`
-> (2026-08-18). P5 passed ground rule 2 (numpy exactly zero movement, all 8 torch
-> correlations improved) and ground rule 3 (**1.1673x** mono / **1.1571x** stereo, six A/Bs,
-> all AGREE first time), and removes 117.9 MB of resident cache.
->
-> The frozen baseline at `benchmarks/results/` **still must not be retaken**. It has now been
-> used twice; keep it, so the next change measures against the same fixed point. The `p5` tag
-> now sits beside `baseline` there as the post-P5 capture.
+> - **`main` holds everything through 2026-08-18** (P5, the
+>   `resample_filter_half_length_factor` guard and the `hypothesis` oracle suite all
+>   came in with PR #7). Nothing is left uncommitted from that work. Its write-ups
+>   and the measured gate and A/B figures are in `ARCHIVE.md`.
+> - **`return_interference_by_source` (PR #8, branch
+>   `adhoc-microphone-array/per-source-interference`).** Requested by the sibling repo
+>   `adhoc-microphone-array`, which pins `python-peass==2.0.1.5` from PyPI until a
+>   release carries it. Pushed with the owner's go-ahead; CI green on every PR leg
+>   (ubuntu 3.10 / 3.12 / 3.14, windows 3.14, no-numba). Write-up in `ARCHIVE.md`.
+>   **Still to do, each only on the owner's go:** the merge, then the version bump
+>   and the PyPI release. Remove this bullet once it is released or dropped.
+> - **The frozen perf baseline must not be retaken.** `benchmarks/results/baseline.json`
+>   + `baseline_wav/`, captured at `e960c5e`, with the post-P5 `p5` capture beside it.
+>   `benchmarks/results/` is gitignored, so it exists only on the machine that took
+>   it. See "Picking this up" below.
+> - **Numba-neutrality has not been re-measured since P5,** so the field set under
+>   "correctness, not perf" and README's table are stale.
 
 **Ground rules for performance work**, since they have decided every call so far and are
 not obvious from the code:
@@ -512,34 +410,5 @@ lessons.)
   loosen *this* bar to a measured margin — do not touch the `1e-10 * peak` companion, which is
   the one doing the real work.
 
-## process state — read before touching anything
-
-- **The frozen baseline exists and must not be retaken.**
-  `benchmarks/results/baseline.json` + `baseline_wav/` were captured at `e960c5e` before
-  any edit — 24 float64 component waveforms and all 8 scores. `git stash` + recapture does
-  not reproduce it. It has now been used twice (2026-08-17, 2026-08-18); keep it, so the next
-  change in this tree measures against the same fixed point. **`p5` sits beside it** as the
-  post-P5 capture, taken through `measure.py p5` on the current working tree.
-- **The ground-rule-2 gate has been run twice and passed twice.** 2026-08-17 for the five
-  committed changes, and 2026-08-18 for P5 — the latter against a capture verified genuine
-  first (`git_dirty = false`). Both times: numpy exactly zero movement, all 8 torch
-  correlations improved, worst correlation drop `+0.000e+00`. The one growth `compare.py`
-  flags both times (+6.814e-07 on torch/`target_distortion` gain error) is **convergence onto
-  numpy**, not regression — numpy's own value is the one torch moved to. Full tables in
-  `ARCHIVE.md`.
-- **The ground-rule-3 A/Bs have been run for both perf passes.** The three `utils.py` items:
-  1.0394x mono [1.0310, 1.0467] / 1.0334x stereo, AGREE. P5: **1.1673x** mono
-  [1.1631, 1.1751] / **1.1571x** stereo [1.1486, 1.1643], six A/Bs, all AGREE on the first
-  attempt. Read the attribution method notes in `ARCHIVE.md` before quoting any per-item
-  figure from either — one pass overlapped and one did not, and only measuring both
-  directions told them apart.
-- **Numba-neutrality has still not been re-measured.** Neither gate touches it, so the
-  3-of-8 field set under "correctness, not perf" and README's table are both still stale —
-  and staler than they were, since P5 moved torch numerics again.
-- **Nothing from 2026-08-18 is committed or pushed.** The branch itself
-  (`perf/2026-08-12-decomposition`, six commits above `e960c5e`) **is** pushed — see the
-  banner for the mapping and the verification. Today's three pieces of work are in the
-  working tree only, the suite is green at **`655 passed, 24 skipped, 4 deselected`**, and
-  they are three unrelated changes sharing a tree: commit by path, not with `git add -A`.
-  Some archive entries were written while their work was still uncommitted and carry dated
-  notes where that matters.
+  Status 2026-12-07: it held on every leg of PR #8's CI run (ubuntu 3.10 / 3.12 / 3.14,
+  windows 3.14, no-numba). Keep watching it on new platforms.
