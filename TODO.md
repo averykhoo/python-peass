@@ -9,13 +9,12 @@ live in `ARCHIVE.md`.
 >   `resample_filter_half_length_factor` guard and the `hypothesis` oracle suite all
 >   came in with PR #7). Nothing is left uncommitted from that work. Its write-ups
 >   and the measured gate and A/B figures are in `ARCHIVE.md`.
-> - **`return_interference_by_source` (PR #8, branch
->   `adhoc-microphone-array/per-source-interference`).** Requested by the sibling repo
->   `adhoc-microphone-array`, which pins `python-peass==2.0.1.5` from PyPI until a
->   release carries it. Pushed with the owner's go-ahead; CI green on every PR leg
->   (ubuntu 3.10 / 3.12 / 3.14, windows 3.14, no-numba). Write-up in `ARCHIVE.md`.
->   **Still to do, each only on the owner's go:** the merge, then the version bump
->   and the PyPI release. Remove this bullet once it is released or dropped.
+> - **`return_interference_by_source` is in `main` but not released** (PR #8,
+>   merged 2026-12-07 with the owner's go-ahead once CI was green). Requested by the
+>   sibling repo `adhoc-microphone-array`, which pins `python-peass==2.0.1.5` from
+>   PyPI until a release carries it. Write-up in `ARCHIVE.md`. **Still to do, each
+>   only on the owner's go:** the version bump and the PyPI release. Remove this
+>   bullet once it is released.
 > - **The frozen perf baseline must not be retaken.** `benchmarks/results/baseline.json`
 >   + `baseline_wav/`, captured at `e960c5e`, with the post-P5 `p5` capture beside it.
 >   `benchmarks/results/` is gitignored, so it exists only on the machine that took
