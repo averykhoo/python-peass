@@ -27,6 +27,10 @@ The Claude Code plugin (orient hook, MCP server) is installed per machine at loc
 the machine's own `context-engine` marketplace, and nothing about it is committed: from the repo
 root, `claude plugin install context-engine@context-engine --scope local`, then restart Claude Code.
 
+**Feedback on `context-engine` goes in [`docs/context-engine-feedback.md`](docs/context-engine-feedback.md).** A session
+that hits friction, a bug, a doc gap or an idea about the engine, its kit or the framework appends an entry there, in
+the format its header gives; owner words go in verbatim, with their date. The engine repo picks entries up later.
+
 ## Pushing and releasing
 
 - **Each of these needs the owner's explicit go-ahead for that specific step:** pushing,
