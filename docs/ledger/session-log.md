@@ -13,10 +13,41 @@ Append-only, newest first, one entry per session (FRAMEWORK §7.1).
 
 ---
 
-## 2026-12-07b · kind: open
+## 2026-12-07b · kind: close
 
-- **opened:** 2026-12-07T11:26:26+08:00 by claude-code/claude-sonnet-5-5
 - **follows:** 2026-12-07a
+- **rows:** PEA-2 (open; dropped TODO.md preamble restored); PEA-6 (open; ground-truth intro and
+  priority restored); PEA-7 (open; same); DEC-1 (new, PROVISIONAL); ledger 2026-12-07c (kind:
+  foreign, 942e0ac)
+- **receipts:**
+  - guards: 664 passed, 49 skipped, 5 deselected (gate run, g1/code:e6ec0249069d4f76, covered at
+    close); lint clean
+  - read: orient; CLAUDE.md, HANDOFF.md, context.toml, the contract, procedures; the peass review
+    report; git show 2ee457c:TODO.md; kit README § 1, § 2a
+  - asked: none raised: no open questions
+  - housekeeping: hk run close: 0 writes, 0 op log lines
+  - banner: kept 2026-12-07a
+- **summary** (the owner digest):
+  - Engine env rebuilt at the pin in .context-engine/env (venv on Windows); CLAUDE.md's recipe now
+    covers Windows/conda (1016188)
+  - Foreign commit 942e0ac reconciled as ledger 2026-12-07c, history not rewritten (7597548)
+  - Gate runs tests through tools/gate_tests.py on the repo's test interpreter ($PEASS_TEST_PYTHON,
+    .context-engine/test-python, python); DEC-1 PROVISIONAL, flagged for review (759b63f)
+  - context.toml and the engine's files pinned eol=lf (05a30bb); committed plugin marketplace
+    dropped (5340e09, f5df159)
+  - Dropped TODO.md text restored verbatim to PEA-2/6/7 and docs/perf-rules.md (1d02800); 18 TODO.md
+    references repointed (8c35d7c)
+  - ARCHIVE.md routed; ARCHIVE/README/CODE_REVIEW declare liveness (848ed11); 0 silent accepts
+- **Still owed:**
+  - owner: install the plugin here, claude plugin install context-engine@context-engine --scope
+    local, from the repo root, then restart
+  - owner: review DEC-1 (gate interpreter script, context.toml out of the code scope)
+  - push claude/recent-pr-review-gqcsfg with this session's commits (owner's go needed; gate run
+    --push not run)
+  - CI does not run context-engine lint (out of scope here)
+  - record the owner's in-chat answer on the task prefix and scope (words not available to this
+    session)
+  - fill docs/charter.md goals with the owner
 - **start head:** ac600bcb1a24eb83edd75d9097a4782cceb0ad2c
 
 ---
