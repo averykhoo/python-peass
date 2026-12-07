@@ -23,6 +23,10 @@ bare `python` may be the Store stub; or skip the venv with
     <python3.12+> -m venv .context-engine/env
     <engine-python> -m pip install "context-engine @ git+https://github.com/averykhoo/context-engine@<pin>"
 
+The Claude Code plugin (orient hook, MCP server) is installed per machine at local scope, from
+the machine's own `context-engine` marketplace, and nothing about it is committed: from the repo
+root, `claude plugin install context-engine@context-engine --scope local`, then restart Claude Code.
+
 ## Pushing and releasing
 
 - **Each of these needs the owner's explicit go-ahead for that specific step:** pushing,
