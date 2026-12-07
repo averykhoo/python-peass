@@ -32,6 +32,12 @@ class DecomposedWaveforms:
     target_distortion: TensorOrArray
     interference: TensorOrArray
     artifacts: TensorOrArray
+    # Only with DecompositionConfiguration.return_interference_by_source: one
+    # interference component per non-target source, shape (samples, channels,
+    # sources - 1), in the order of the inputs after the target. Summed over the
+    # last axis it equals `interference` up to floating-point rounding (~1e-15
+    # relative), not bit-for-bit.
+    interference_by_source: TensorOrArray | None = None
 
 
 @dataclass(slots=True)
@@ -41,6 +47,9 @@ class DecomposedFilePaths:
     target_distortion: str
     interference: str
     artifacts: str
+    # Only with return_interference_by_source: `<stem>_eInterf<j>.wav` for the
+    # j-th input source, j = 1 .. sources - 1.
+    interference_by_source: list[str] | None = None
 
 
 @dataclass(slots=True)
@@ -77,6 +86,25 @@ class DecompositionConfiguration:
     # for speed (~-6% component energy, correlation ~0.99 at 3x). Values below 1
     # are rejected in `__post_init__`; see the check for why.
     resample_filter_half_length_factor: int = 10
+    # Also return the interference split by source: one component per non-target
+    # input, `DecomposedWaveforms.interference_by_source`. Not a new projection:
+    # PEASS already fits the estimate against all sources jointly and keeps one
+    # term per source; stock PEASS sums the non-target terms into `interference`,
+    # this returns them unsummed as well. Only defined for the default one-stage
+    # projection: with use_two_stage_projection the target is re-projected on its
+    # own, the joint fit's terms no longer add up to `interference`, and asking
+    # for both raises in `__post_init__`. Not part of MATLAB PEASS.
+    # Caveats (README Quick Start section 4):
+    # - A part is meaningful only when the references are linearly independent
+    #   within the filter span. Collinear references (one noise recorded at several
+    #   microphones) give large parts that cancel; only their sum is meaningful, so
+    #   pass such a group as one summed reference.
+    # - The filter length is min(filter_length_seconds, frame / channels / sources / 3),
+    #   as in MATLAB, so adding a reference changes every component: parts from calls
+    #   with different reference sets are not comparable.
+    # - predict_perceptual_evaluation_scores pays the sources - 1 extra syntheses
+    #   too, and exposes the parts only through return_decomposition.
+    return_interference_by_source: bool = False
 
     def __post_init__(self) -> None:
         # The fast `_polyphase_decimate` path does not raise below 1 -- it returns
@@ -103,6 +131,12 @@ class DecompositionConfiguration:
                 f"gradient path (which uses the padded reference) disagrees with it. "
                 f"The default is 10, which matches SciPy/MATLAB; 3 is the lowest value "
                 f"that has been characterized as a usable accuracy/speed trade."
+            )
+        if self.return_interference_by_source and self.use_two_stage_projection:
+            raise ValueError(
+                "return_interference_by_source requires use_two_stage_projection=False: the "
+                "two-stage path re-projects the target on its own, so the joint fit's "
+                "per-source terms no longer sum to the interference it reports."
             )
         if self.segmentation_factor != 1:
             raise NotImplementedError(

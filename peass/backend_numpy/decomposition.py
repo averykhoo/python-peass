@@ -441,13 +441,25 @@ def extract_target_spatial_distortion_interference_artifacts(
         filter_length: int,
         window_length: int,
         hop_size: int,
-        use_two_stage_projection: bool = False
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        use_two_stage_projection: bool = False,
+        return_interference_by_source: bool = False
+) -> tuple[np.ndarray, ...]:
     r"""
     Splits multi-source signal mixtures into physical sub-components.
+
+    With `return_interference_by_source` a fifth array is returned: the joint
+    projection's term for each non-target source, shape (samples, channels,
+    sources - 1). Summed over the last axis it equals `interference` up to
+    floating-point rounding (~1e-15 relative; one estimate, one-stage projection;
+    anything else raises before any projection is computed).
     """
     total_samples, num_channels, num_sources = true_sources.shape
     num_estimates = source_estimates.shape[2] if len(source_estimates.shape) > 2 else 1
+    if return_interference_by_source and (use_two_stage_projection or num_estimates != 1):
+        raise ValueError(
+            "interference by source needs one estimate and the one-stage projection; "
+            "otherwise the per-source terms do not sum to the interference."
+        )
     if len(source_estimates.shape) == 2:
         source_estimates = source_estimates[:, :, np.newaxis]
 
@@ -501,11 +513,16 @@ def extract_target_spatial_distortion_interference_artifacts(
     interference = np.sum(projected_signals, axis=2) - spatial_distortion - true_reference
     artifacts = estimates_reshaped - true_reference - spatial_distortion - interference
 
+    if return_interference_by_source:
+        interference_by_source = projected_signals[:, :, 1:]
+
     true_reference_3d = true_reference.reshape((total_samples, num_channels, num_estimates), order='F')
     spatial_distortion_3d = spatial_distortion.reshape((total_samples, num_channels, num_estimates), order='F')
     interference_3d = interference.reshape((total_samples, num_channels, num_estimates), order='F')
     artifacts_3d = artifacts.reshape((total_samples, num_channels, num_estimates), order='F')
 
+    if return_interference_by_source:
+        return true_reference_3d, spatial_distortion_3d, interference_3d, artifacts_3d, interference_by_source
     return true_reference_3d, spatial_distortion_3d, interference_3d, artifacts_3d
 
 
@@ -962,17 +979,21 @@ def decompose_distortion_components(
     decomposed_subband_target_distortion = []
     decomposed_subband_interference = []
     decomposed_subband_artifacts = []
+    decomposed_subband_by_source = []
+    by_source = configuration.return_interference_by_source
     for band_idx in range(number_of_bands):
-        true_b, target_dist_b, interference_b, artifacts_b = (
-            extract_target_spatial_distortion_interference_artifacts(
-                subband_sources_composite[band_idx],
-                subband_estimates_composite[band_idx],
-                filter_lengths[band_idx],
-                window_lengths[band_idx],
-                hop_sizes[band_idx],
-                use_two_stage_projection=configuration.use_two_stage_projection
-            )
+        parts_b = extract_target_spatial_distortion_interference_artifacts(
+            subband_sources_composite[band_idx],
+            subband_estimates_composite[band_idx],
+            filter_lengths[band_idx],
+            window_lengths[band_idx],
+            hop_sizes[band_idx],
+            use_two_stage_projection=configuration.use_two_stage_projection,
+            return_interference_by_source=by_source
         )
+        true_b, target_dist_b, interference_b, artifacts_b = parts_b[:4]
+        if by_source:
+            decomposed_subband_by_source.append(parts_b[4])
         decomposed_subband_true.append(true_b)
         decomposed_subband_target_distortion.append(target_dist_b)
         decomposed_subband_interference.append(interference_b)
@@ -1027,11 +1048,27 @@ def decompose_distortion_components(
         synthesized_interference[:, channel_idx] = clip_or_pad_to_target_length(synth_i, original_samples_length)
         synthesized_artifacts[:, channel_idx] = clip_or_pad_to_target_length(synth_a, original_samples_length)
 
+    synthesized_by_source = None
+    if by_source:
+        # Synthesis is linear, so these sum to `synthesized_interference` up to
+        # floating-point rounding (~1e-15 relative).
+        synthesized_by_source = np.zeros((original_samples_length, number_of_channels, number_of_sources - 1))
+        for source_idx in range(number_of_sources - 1):
+            for channel_idx in range(number_of_channels):
+                synth_s, _ = run_auditory_synthesis_filterbank(
+                    [decomposed_subband_by_source[b][:, channel_idx, source_idx] for b in range(number_of_bands)],
+                    analyzer_instance, half_length_factor=resample_factor
+                )
+                synthesized_by_source[:, channel_idx, source_idx] = (
+                    clip_or_pad_to_target_length(synth_s, original_samples_length)
+                )
+
     waveforms = DecomposedWaveforms(
         true_target=synthesized_true_target,
         target_distortion=synthesized_target_distortion,
         interference=synthesized_interference,
-        artifacts=synthesized_artifacts
+        artifacts=synthesized_artifacts,
+        interference_by_source=synthesized_by_source
     )
 
     if is_file_mode:
@@ -1048,6 +1085,12 @@ def decompose_distortion_components(
         sf.write(out_filenames.target_distortion, synthesized_target_distortion, int(sampling_frequency_hz))
         sf.write(out_filenames.interference, synthesized_interference, int(sampling_frequency_hz))
         sf.write(out_filenames.artifacts, synthesized_artifacts, int(sampling_frequency_hz))
+        if by_source:
+            out_filenames.interference_by_source = [
+                str(destination_path / f"{estimate_stem}_eInterf{j}.wav") for j in range(1, number_of_sources)
+            ]
+            for j, path in enumerate(out_filenames.interference_by_source):
+                sf.write(path, synthesized_by_source[:, :, j], int(sampling_frequency_hz))
         return DecompositionResult(waveforms=waveforms, file_paths=out_filenames)
 
     return DecompositionResult(waveforms=waveforms, file_paths=None)

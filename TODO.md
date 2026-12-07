@@ -3,51 +3,24 @@
 Open work only. Settled items — landed fixes, closed investigations, declined options —
 live in `ARCHIVE.md`.
 
-> ## ⚠ PROCESS STATE — the branch is PUSHED; everything from 2026-08-18 is UNCOMMITTED
+> ## Process state (2026-12-07)
 >
-> **This replaces the "COMMITTED, NOT PUSHED" banner, which is stale in both halves: the
-> branch *is* pushed, and the tree is no longer fully committed.**
->
-> **What is on the branch, and it is pushed.** `perf/2026-08-12-decomposition`, base
-> `e960c5e`, **six commits, all of them pushed** — verified 2026-08-18,
-> `git ls-remote origin perf/2026-08-12-decomposition` returns `9f78864`:
->
-> | commit | contents |
-> | --- | --- |
-> | `f847817` | the `1e-15` solver ridge + the analysis-modulation fold |
-> | `6e0162d` | the float64 gammatone frequency grid |
-> | `72992d9` | the three `utils.py` items (Kaiser dedup, padless polyphase, fused split/pad) |
-> | `12f32ea` | the structural half-spectrum negative tests |
-> | `cd80f01` | the four re-derived parity bars |
-> | `9f78864` | docs — the 2026-08-17 verification pass |
->
-> The perf items are separated from the correctness fixes, so the near-exact `72992d9` can be
-> reverted on its own.
->
-> **What is not.** **Everything from 2026-08-18 is in the working tree only, and nothing has
-> been committed or pushed this session.** Three independent pieces of work:
->
-> - **P5, both halves** — `peass/backend_torch/{utils,decomposition,gammatone}.py`,
->   `tests/unit/backend_torch/{test_torch_utils,test_torch_decomposition,test_torch_gammatone}.py`
-> - **the `resample_filter_half_length_factor` guard** — `peass/config.py`,
->   `tests/unit/test_config.py`
-> - **the `hypothesis` oracle suite** — `tests/regression/test_reference_oracle_property.py`
->   (**untracked**), `pyproject.toml`, `requirements.txt`
->
-> Plus `TODO.md`, `ARCHIVE.md` and `README.md`. **Do not `git add -A`** if you intend to
-> commit these separately — they are three unrelated changes that happen to share a tree.
->
-> **Green**: `655 passed, 24 skipped, 4 deselected`; `pytest -m oracle -q` →
-> `4 passed, 679 deselected in 37.48s`.
->
-> **All three pieces are gate-verified and settled**; their write-ups are in `ARCHIVE.md`
-> (2026-08-18). P5 passed ground rule 2 (numpy exactly zero movement, all 8 torch
-> correlations improved) and ground rule 3 (**1.1673x** mono / **1.1571x** stereo, six A/Bs,
-> all AGREE first time), and removes 117.9 MB of resident cache.
->
-> The frozen baseline at `benchmarks/results/` **still must not be retaken**. It has now been
-> used twice; keep it, so the next change measures against the same fixed point. The `p5` tag
-> now sits beside `baseline` there as the post-P5 capture.
+> - **`main` holds everything through 2026-08-18** (P5, the
+>   `resample_filter_half_length_factor` guard and the `hypothesis` oracle suite all
+>   came in with PR #7). Nothing is left uncommitted from that work. Its write-ups
+>   and the measured gate and A/B figures are in `ARCHIVE.md`.
+> - **`return_interference_by_source` is in `main` but not released** (PR #8,
+>   merged 2026-12-07 with the owner's go-ahead once CI was green). Requested by the
+>   sibling repo `adhoc-microphone-array`, which pins `python-peass==2.0.1.5` from
+>   PyPI until a release carries it. Write-up in `ARCHIVE.md`. **Still to do, each
+>   only on the owner's go:** the version bump and the PyPI release. Remove this
+>   bullet once it is released.
+> - **The frozen perf baseline must not be retaken.** `benchmarks/results/baseline.json`
+>   + `baseline_wav/`, captured at `e960c5e`, with the post-P5 `p5` capture beside it.
+>   `benchmarks/results/` is gitignored, so it exists only on the machine that took
+>   it. See "Picking this up" below.
+> - **Numba-neutrality has not been re-measured since P5,** so the field set under
+>   "correctness, not perf" and README's table are stale.
 
 **Ground rules for performance work**, since they have decided every call so far and are
 not obvious from the code:
@@ -436,34 +409,5 @@ lessons.)
   loosen *this* bar to a measured margin — do not touch the `1e-10 * peak` companion, which is
   the one doing the real work.
 
-## process state — read before touching anything
-
-- **The frozen baseline exists and must not be retaken.**
-  `benchmarks/results/baseline.json` + `baseline_wav/` were captured at `e960c5e` before
-  any edit — 24 float64 component waveforms and all 8 scores. `git stash` + recapture does
-  not reproduce it. It has now been used twice (2026-08-17, 2026-08-18); keep it, so the next
-  change in this tree measures against the same fixed point. **`p5` sits beside it** as the
-  post-P5 capture, taken through `measure.py p5` on the current working tree.
-- **The ground-rule-2 gate has been run twice and passed twice.** 2026-08-17 for the five
-  committed changes, and 2026-08-18 for P5 — the latter against a capture verified genuine
-  first (`git_dirty = false`). Both times: numpy exactly zero movement, all 8 torch
-  correlations improved, worst correlation drop `+0.000e+00`. The one growth `compare.py`
-  flags both times (+6.814e-07 on torch/`target_distortion` gain error) is **convergence onto
-  numpy**, not regression — numpy's own value is the one torch moved to. Full tables in
-  `ARCHIVE.md`.
-- **The ground-rule-3 A/Bs have been run for both perf passes.** The three `utils.py` items:
-  1.0394x mono [1.0310, 1.0467] / 1.0334x stereo, AGREE. P5: **1.1673x** mono
-  [1.1631, 1.1751] / **1.1571x** stereo [1.1486, 1.1643], six A/Bs, all AGREE on the first
-  attempt. Read the attribution method notes in `ARCHIVE.md` before quoting any per-item
-  figure from either — one pass overlapped and one did not, and only measuring both
-  directions told them apart.
-- **Numba-neutrality has still not been re-measured.** Neither gate touches it, so the
-  3-of-8 field set under "correctness, not perf" and README's table are both still stale —
-  and staler than they were, since P5 moved torch numerics again.
-- **Nothing from 2026-08-18 is committed or pushed.** The branch itself
-  (`perf/2026-08-12-decomposition`, six commits above `e960c5e`) **is** pushed — see the
-  banner for the mapping and the verification. Today's three pieces of work are in the
-  working tree only, the suite is green at **`655 passed, 24 skipped, 4 deselected`**, and
-  they are three unrelated changes sharing a tree: commit by path, not with `git add -A`.
-  Some archive entries were written while their work was still uncommitted and carry dated
-  notes where that matters.
+  Status 2026-12-07: it held on every leg of PR #8's CI run (ubuntu 3.10 / 3.12 / 3.14,
+  windows 3.14, no-numba). Keep watching it on new platforms.

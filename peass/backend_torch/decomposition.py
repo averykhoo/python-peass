@@ -307,11 +307,24 @@ def extract_target_spatial_distortion_interference_artifacts_torch(
         filter_length: int,
         window_length: int,
         hop_size: int,
-        use_two_stage_projection: bool = False
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Splits signals into physical components in the subband domain."""
+        use_two_stage_projection: bool = False,
+        return_interference_by_source: bool = False
+) -> tuple[torch.Tensor, ...]:
+    """Splits signals into physical components in the subband domain.
+
+    With `return_interference_by_source` a fifth tensor is returned: the joint
+    projection's term for each non-target source, (samples, channels, sources - 1),
+    summing to `interference` up to floating-point rounding (~1e-15 relative; one
+    estimate, one-stage projection only: anything else raises before any projection
+    is computed).
+    """
     total_samples, num_channels, num_sources = true_sources.shape
     num_estimates = source_estimates.shape[2] if source_estimates.dim() > 2 else 1
+    if return_interference_by_source and (use_two_stage_projection or num_estimates != 1):
+        raise ValueError(
+            "interference by source needs one estimate and the one-stage projection; "
+            "otherwise the per-source terms do not sum to the interference."
+        )
     if source_estimates.dim() == 2:
         source_estimates = source_estimates.unsqueeze(2)
 
@@ -364,11 +377,16 @@ def extract_target_spatial_distortion_interference_artifacts_torch(
     # here solely because num_estimates == 1 throughout the current pipeline. If
     # multi-estimate support is ever added, these reshapes must be reworked to
     # preserve the estimate-major layout, or the channels will be scrambled.
+    if return_interference_by_source:
+        interference_by_source = projected_signals[:, :, 1:]
+
     true_ref_3d = true_ref.reshape(total_samples, num_channels, num_estimates)
     spatial_dist_3d = spatial_distortion.reshape(total_samples, num_channels, num_estimates)
     interference_3d = interference.reshape(total_samples, num_channels, num_estimates)
     artifacts_3d = artifacts.reshape(total_samples, num_channels, num_estimates)
 
+    if return_interference_by_source:
+        return true_ref_3d, spatial_dist_3d, interference_3d, artifacts_3d, interference_by_source
     return true_ref_3d, spatial_dist_3d, interference_3d, artifacts_3d
 
 
@@ -707,6 +725,8 @@ def decompose_distortion_components(
     decomp_target = []
     decomp_interf = []
     decomp_artifacts = []
+    decomp_by_source = []
+    by_source = configuration.return_interference_by_source
 
     for b in range(num_bands):
         b_src = subbands_sources_flat[b].view(S, C, -1)
@@ -715,10 +735,14 @@ def decompose_distortion_components(
         b_est = subband_estimate_flat[b].view(C, -1)
         est_b_stacked = b_est.transpose(0, 1).unsqueeze(2)
 
-        t_b, td_b, int_b, art_b = extract_target_spatial_distortion_interference_artifacts_torch(
+        parts_b = extract_target_spatial_distortion_interference_artifacts_torch(
             true_b_stacked, est_b_stacked, filter_lengths[b].item(), window_lengths[b].item(), hop_sizes[b].item(),
-            use_two_stage_projection=configuration.use_two_stage_projection
+            use_two_stage_projection=configuration.use_two_stage_projection,
+            return_interference_by_source=by_source
         )
+        t_b, td_b, int_b, art_b = parts_b[:4]
+        if by_source:
+            decomp_by_source.append(parts_b[4])
         decomp_true.append(t_b)
         decomp_target.append(td_b)
         decomp_interf.append(int_b)
@@ -749,11 +773,27 @@ def decompose_distortion_components(
     synth_a = run_auditory_synthesis_filterbank_torch(
         subband_artif_batched, analyzer, half_length_factor=resample_factor).transpose(0, 1)
 
+    synth_by_source = None
+    if by_source and S == 1:
+        # Target only: no non-target source, so an empty (N, C, 0) array, as in NumPy
+        # (torch.stack refuses an empty list).
+        synth_by_source = torch.zeros((N_samples, C, 0), dtype=synth_i.dtype, device=synth_i.device)
+    elif by_source:
+        # One batched synthesis per source; synthesis is linear, so these sum to synth_i
+        # up to floating-point rounding.
+        synth_by_source = torch.stack([
+            clip_pad(run_auditory_synthesis_filterbank_torch(
+                [decomp_by_source[b][:, :, j].transpose(0, 1) for b in range(num_bands)],
+                analyzer, half_length_factor=resample_factor).transpose(0, 1), N_samples)
+            for j in range(S - 1)
+        ], dim=-1)
+
     waveforms = DecomposedWaveforms(
         true_target=clip_pad(synth_t, N_samples),
         target_distortion=clip_pad(synth_td, N_samples),
         interference=clip_pad(synth_i, N_samples),
-        artifacts=clip_pad(synth_a, N_samples)
+        artifacts=clip_pad(synth_a, N_samples),
+        interference_by_source=synth_by_source
     )
 
     # 6. Save WAV files to disk only in file mode (matches the NumPy backend).
@@ -774,5 +814,9 @@ def decompose_distortion_components(
                  int(sampling_frequency_hz))
         sf.write(out_paths.interference, waveforms.interference.detach().cpu().numpy(), int(sampling_frequency_hz))
         sf.write(out_paths.artifacts, waveforms.artifacts.detach().cpu().numpy(), int(sampling_frequency_hz))
+        if by_source:
+            out_paths.interference_by_source = [str(dest_dir / f"{stem}_eInterf{j}.wav") for j in range(1, S)]
+            for j, path in enumerate(out_paths.interference_by_source):
+                sf.write(path, synth_by_source[:, :, j].detach().cpu().numpy(), int(sampling_frequency_hz))
 
     return DecompositionResult(waveforms=waveforms, file_paths=out_paths)

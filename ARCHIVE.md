@@ -565,6 +565,44 @@ deviations from the MATLAB reference".
 
 ## Resolved
 
+### Interference split by source — `return_interference_by_source` (2026-12-06)
+
+**What.** `DecompositionConfiguration.return_interference_by_source` (default off) also
+returns `DecomposedWaveforms.interference_by_source`: one component per non-target source,
+shape (samples, channels, sources - 1). Each is that source's block of the joint
+projection (emiya2011 §IV-A-2 eq. 5; MATLAB `extractTSIA`), so no new projection is
+computed, only one more synthesis per source. The parts sum to `interference` to rounding
+(~1e-15 relative, not bit-for-bit). Refused with the two-stage projection or several
+estimates, where the parts would not add up. Both backends; README Quick Start section 4
+has the user-facing caveats (references must be linearly independent within the filter
+span; the filter length depends on channels x sources, so parts from different reference
+sets are not comparable).
+
+**Why.** Requested by the sibling repo `adhoc-microphone-array` (its D-20 / AD-4), which
+needs to split an extracted talker into each other talker plus noise. One split call
+replaces one call per target.
+
+**Validation.**
+- Independent harness: `tests/unit/test_interference_by_source_reference.py` (naive SVD
+  least squares per band that imports nothing from `peass/`, known answers, target-order
+  equivalence) and `tests/regression/test_interference_by_source_matlab.py` (sum of parts
+  against the MATLAB gold `eInterf`; each part against the `reference/` transcription,
+  `oracle`). Every check was seen red under a deliberate sabotage.
+- Independent review (2026-12-06): sound, no blockers. Fixed: the torch backend crashed
+  with the flag on and only the target (now an empty (samples, channels, 0) tensor, as in
+  NumPy); torch-vs-numpy parity now compares amplitudes (bar 1e-9 relative, measured
+  <= 1.2e-12) rather than a correlation; the refusal comes before any projection; README
+  caveats added.
+- Default output unchanged: with the flag off, all four components are `np.array_equal`
+  to `219d0d3` (numpy and torch, 16 kHz mono K=3 and 8 kHz stereo K=4).
+- Speed (`benchmarks/per_source_speed.py`, 60 s mono, K=5, numpy, 2 BLAS threads): one
+  split call vs 5 per-target calls, 3.70x at 8 kHz and 4.15x at 16 kHz; part k agrees with
+  `true_target + target_distortion` of a call with source k first to 4.7e-13 / 1.4e-11
+  relative L2.
+- Gate: `pytest -q` 664 passed, 49 skipped at `28c9eea` (Windows, 3.10); 664 passed
+  at the merge (Linux, 3.13) after duplicate tests were dropped and the file-mode test
+  extended to stereo and the torch writer; `pytest -q -m oracle` 5 passed. PR #8 CI green on ubuntu 3.10 / 3.12 / 3.14, windows 3.14 and no-numba.
+
 ### P5 — the modulation folded into the polyphase filters: 1.167x mono, −117.9 MB (2026-08-18)
 
 The last survivor of the original P-numbered list, and the largest known remaining
