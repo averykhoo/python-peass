@@ -115,3 +115,12 @@ not obvious from the code:
    2026-08-18). That is why what is left below is harder than what just landed. 2026-08-17
    added no optimisation — it ran the gates, re-verified the bit-identity claims and fixed
    two test defects.
+
+**From "perf ideas not yet taken"** (the old `TODO.md`'s preamble; the rest of that section is
+the board's least-squares task):
+
+**Check `ARCHIVE.md` before reviving anything.** What landed and what was measured and
+rejected both live there, and the rejected list is far longer than this one — notably FIR
+symmetry folding, Levinson, the batching experiment the polyphase GEMM obsoleted, a numpy
+polyphase GEMM that measured 3.3x *slower*, the whole Numba-resampler-for-torch idea at
+0.461x, and P5's own widened real `dgemm` at 0.717x.

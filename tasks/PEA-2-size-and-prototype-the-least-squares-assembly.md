@@ -9,7 +9,7 @@ deps: []
 source: session 2026-12-07a
 created: 2026-12-07
 moved: 2026-12-07a
-updated: 2026-12-07a
+updated: 2026-12-07b
 ---
 
 # Size and prototype the least-squares assembly, option 2(c)
@@ -67,6 +67,18 @@ the least-squares stage is correspondingly a larger share than it was.
 
 - `docs/perf-rules.md` (the ground rules for performance work) and `ARCHIVE.md`'s rejected lists.
 
+## Perf ideas not yet taken
+
+From the decomposition-focused profiles of 2026-08-09, 2026-08-10 and 2026-08-12, plus
+the A/Bs run on 2026-08-15. Measured on `tests/resources/database/exp01_*`, and subject to
+rule 1 — efficiency and SIMD, no fanning out.
+
+**One item is left here, and it is the only one in this file that was never prototyped.**
+The whole P-numbered list is now settled: P1-P4 are archived — P4 landed, P3 was rejected
+(the batching experiment the polyphase GEMM obsoleted) — and **P5 landed on 2026-08-18**
+(1.1673x mono / 1.1571x stereo, −117.9 MB, `ARCHIVE.md`).
+
 ## Log
 
 - 2026-12-07: moved from `TODO.md` at the context-engine adoption, its text unchanged; "this file", its sections and its numbered items mean `TODO.md` as of `2ee457c`.
+- 2026-12-07b (claude-code/claude-sonnet-5-5): Restored the dropped preamble of the old TODO.md's 'perf ideas not yet taken' (at 2ee457c) verbatim under ## Perf ideas not yet taken: it is the measured-on basis of this item's figures. Its 'Check ARCHIVE.md before reviving anything' paragraph went to docs/perf-rules.md.
