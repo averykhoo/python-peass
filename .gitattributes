@@ -4,3 +4,6 @@
 # these files carry glyphs that line-ending conversion has silently eaten before.
 # Nothing else here is pinned.
 papers/text/*.md text eol=lf
+
+# context-engine: two branches' op lines merge line by line (FRAMEWORK §5.5 rule 4)
+docs/ledger/ops.jsonl merge=union

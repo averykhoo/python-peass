@@ -164,3 +164,6 @@ cython_debug/
 
 # temp space for ai agents to work on stuff
 .scratch/
+
+# context-engine: the engine's pinned env (kit README § 1)
+.context-engine/

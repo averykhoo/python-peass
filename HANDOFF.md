@@ -1,0 +1,34 @@
+# Orientation note
+
+LIVING. What is true now, the next session's first steps, and facts not derivable from the code
+(FRAMEWORK §5.1). The board is `context-engine task list`; this note keeps no copy of it.
+
+The banner is written at the first clean close by `context-engine session close ...
+--banner-file <banner.md> --seen none`, which puts a `## Banner (<session key>)` section before
+this note's first section. Do not write that heading by hand. It holds durable lines only (the
+repo's purpose, owner rules, lessons); `context-engine orient` generates the board, the asks,
+the open sessions, the push state and the last close's digest, so the banner never copies them
+(FRAMEWORK §5.1), and a close rewrites it only when a durable line changes.
+
+## What is true now (2026-12-07)
+
+- **`main` holds everything through PR #8** (2026-12-07): the 2026-08-18 work (P5, the
+  `resample_filter_half_length_factor` guard, the `hypothesis` oracle suite; PR #7) and
+  `return_interference_by_source`. Write-ups and measured figures are in `ARCHIVE.md`.
+- **`return_interference_by_source` is not released.** PyPI is still at `2.0.1.5`, which
+  `adhoc-microphone-array` pins until a release carries it. The bump and the release are PEA-4,
+  each step on the owner's go.
+- **The frozen perf baseline must not be retaken.** `benchmarks/results/baseline.json` +
+  `baseline_wav/`, captured at `e960c5e`, with the post-P5 `p5` capture beside it.
+  `benchmarks/results/` is gitignored, so it exists only on the machine that took it
+  (`docs/perf-rules.md`, "Picking this up", item 1).
+- **Numba-neutrality has not been re-measured since P5**, so the field set in PEA-1 and README's
+  table are stale until PEA-1 is done.
+- **The repo adopted `context-engine` on 2026-12-07**, pinned at `9062e76` (framework 0.6). The
+  charter (`docs/charter.md`) is still the kit's skeleton: it needs the owner's goals.
+
+## Next session
+
+- Fill `docs/charter.md` with the owner (goals, anti-goals, mandates), then set the board's
+  `goals`.
+- The top of the board is PEA-1 (Numba neutrality): one scoring run with `numba` and one without.
