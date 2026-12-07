@@ -4,10 +4,25 @@ Append-only, newest first, one entry per session (FRAMEWORK §7.1).
 
 ---
 
-## 2026-12-07d · kind: open
+## 2026-12-07d · kind: close
 
-- **opened:** 2026-12-07T14:28:33+08:00 by claude-code/claude-opus-5-5
 - **follows:** 2026-12-07b
+- **rows:** none (docs only: docs/context-engine-feedback.md, CLAUDE.md)
+- **receipts:**
+  - guards: lint: clean; gate not run (docs only; code covered: 664 passed)
+  - read: orient, CLAUDE.md, the other repos' feedback files
+  - housekeeping: hk run close: 0 writes, 0 op log lines
+  - banner: kept 2026-12-07a
+  - pushed: dfb0c3f: the adoption fixes, pushed to claude/recent-pr-review-gqcsfg after code gate
+    green (664 passed) and lint clean; CI branch-verify/run-tests green (run 47745905858)
+- **summary** (the owner digest):
+  - Plugin installed for python-peass at local scope (context-engine marketplace, 96d382a)
+  - docs/context-engine-feedback.md added (383cf52) with the adoption's engine findings; CLAUDE.md
+    points at it
+- **Still owed:**
+  - Push 383cf52 and the close, then merge the branch to main: owner's go
+  - Restart Claude Code here so the plugin's hook and MCP server load
+  - DEC-1 review; charter goals; CI does not run context-engine lint
 - **start head:** dfb0c3f5ff8491dc7eaf9ecb5f7788e66e515b47
 
 ---
