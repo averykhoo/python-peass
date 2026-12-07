@@ -599,8 +599,9 @@ replaces one call per target.
   split call vs 5 per-target calls, 3.70x at 8 kHz and 4.15x at 16 kHz; part k agrees with
   `true_target + target_distortion` of a call with source k first to 4.7e-13 / 1.4e-11
   relative L2.
-- Gate: `pytest -q` 664 passed, 49 skipped (Windows, 3.10); `pytest -q -m oracle` 5
-  passed. PR #8 CI green on ubuntu 3.10 / 3.12 / 3.14, windows 3.14 and no-numba.
+- Gate: `pytest -q` 664 passed, 49 skipped at `28c9eea` (Windows, 3.10); 664 passed
+  at the merge (Linux, 3.13) after duplicate tests were dropped and the file-mode test
+  extended to stereo and the torch writer; `pytest -q -m oracle` 5 passed. PR #8 CI green on ubuntu 3.10 / 3.12 / 3.14, windows 3.14 and no-numba.
 
 ### P5 — the modulation folded into the polyphase filters: 1.167x mono, −117.9 MB (2026-08-18)
 

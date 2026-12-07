@@ -87,9 +87,21 @@ def test_parts_add_up_and_the_default_is_untouched(backend, channels):
     assert deviation < 1e-12, deviation
 
 
+# Written like the stock components, at soundfile's default 16-bit PCM: the read
+# back file is the part quantised to steps of 2**-15, so half a step plus a margin.
+_PCM16_TOL = 2.0 ** -15
+
+
 @pytest.mark.unit
-def test_file_mode_writes_one_interference_file_per_source(tmp_path):
-    srcs, est = _sources()
+@pytest.mark.parametrize("backend", ["numpy", "torch"])
+@pytest.mark.parametrize("n_channels", [1, 2])
+def test_file_mode_writes_one_interference_file_per_source(tmp_path, backend, n_channels):
+    """Each `<stem>_eInterf<j>.wav` holds part j, in source order and channel order,
+    to PCM16 quantisation. File paths go to the numpy backend through the public
+    entry point, so the torch backend's writer is called directly."""
+    srcs, est = _sources(n_channels)
+    # scaled so no part reaches +-1, where PCM16 would clip
+    srcs, est = [0.1 * s for s in srcs], 0.1 * est
     names = []
     for i, s in enumerate(srcs):
         names.append(str(tmp_path / f"src{i}.wav"))
@@ -98,14 +110,23 @@ def test_file_mode_writes_one_interference_file_per_source(tmp_path):
     sf.write(est_name, est, FS, subtype="DOUBLE")
     cfg = DecompositionConfiguration(destination_directory=str(tmp_path / "out"),
                                      return_interference_by_source=True)
-    result = decompose_distortion_components(names, est_name, configuration=cfg)
+    if backend == "torch":
+        pytest.importorskip("torch")
+        from peass.backend_torch.decomposition import decompose_distortion_components as decompose
+    else:
+        decompose = decompose_distortion_components
+    result = decompose(names, est_name, configuration=cfg)
+    parts = result.waveforms.interference_by_source
+    if backend == "torch":
+        parts = parts.detach().cpu().numpy()
+    assert np.max(np.abs(parts)) < 0.9
     paths = result.file_paths.interference_by_source
     assert [p.rsplit("_", 1)[-1] for p in paths] == ["eInterf1.wav", "eInterf2.wav"]
     for j, p in enumerate(paths):
         data, fs = sf.read(p, always_2d=True)
         assert fs == FS
-        # written like the stock components, at soundfile's default 16-bit PCM
-        assert np.corrcoef(data[:, 0], result.waveforms.interference_by_source[:, 0, j])[0, 1] > 0.999
+        assert data.shape == parts[:, :, j].shape
+        assert np.max(np.abs(data - parts[:, :, j])) < _PCM16_TOL, j
 
 
 _TORCH_PARITY_TOL = 1e-9

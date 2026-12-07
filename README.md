@@ -213,7 +213,13 @@ assert np.allclose(parts.sum(axis=2), result.waveforms.interference)
   parts are reachable only with `return_decomposition=True`
   (`scores.decomposition_waveforms.interference_by_source`).
 - **File mode** also writes `<stem>_eInterf1.wav`, `<stem>_eInterf2.wav`, ...
-  in source order.
+  in source order, listed in `file_paths.interference_by_source`. Use that list
+  rather than globbing: like the stock outputs, nothing is cleaned up, so a re-run
+  into the same directory with fewer sources leaves the older, higher-numbered
+  files behind. The files are 16-bit PCM like the stock components, so a part
+  beyond +-1 clips; with collinear references (above) the cancelling parts can
+  clip even when `<stem>_eInterf.wav` does not. Take the arrays from
+  `waveforms.interference_by_source` if that matters.
 
 ---
 
