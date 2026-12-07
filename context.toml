@@ -167,7 +167,7 @@ claim = '''criterion(?:\(\s*["']|:\s*)([A-Z]+-[1-9][0-9]*)'''   # G-T2: one grou
 # inside your tests, so it needs `context_engine` importable there without an install: put the
 # engine's `src` on PYTHONPATH for the gate run, or leave `exclude` empty.
 [gate]
-command = ["python", "-m", "pytest", "-q"]   # provenance: JUDGEMENT, CLAUDE.md § Gate's first step with the repo's own env's `python` on PATH (the interpreter differs per machine); wrong if `python` on PATH is not the repo's test env
+command = ["{python}", "tools/gate_tests.py"]   # provenance: JUDGEMENT, CLAUDE.md § Gate's first step: the engine's interpreter runs tools/gate_tests.py, which runs `-m pytest -q` on the test interpreter named by $PEASS_TEST_PYTHON, else the gitignored .context-engine/test-python, else `python` on PATH (the interpreter differs per machine, so no path is committed); the script is in the code scope, so editing it stales a green run, and a changed command matches no earlier row; wrong if a machine has none of the three pointing at the test env
 ledger = ".context/gate/runs.jsonl"   # the run ledger; must be gitignored (a fresh directory gets a `.gitignore` of `*`); its directory also holds the gate-run lock (G-V3)
 require = "code"             # the scope a session's own commit of a path in it needs green (`context-engine commit`); empty is no check
 

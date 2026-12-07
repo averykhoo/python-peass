@@ -53,7 +53,12 @@ not in your context, read that file; if it is missing, run the engine's lint
 
 ## Gate
 
-`python -m pytest -q && context-engine lint`, from the repo root, before every commit that
-touches code or tests; then `python -m pytest -q -m oracle` (opt-in, deselected by default).
-`context-engine gate run` runs and records the first step (`[gate]` in `context.toml`), and a
-commit of only records and prose needs `context-engine lint` alone.
+The tests run on this repo's test env (torch, numpy, the reference deps), never on the engine's
+env: `<test-python> -m pytest -q`, from the repo root, then `context-engine lint`, before every
+commit that touches code or tests; then `<test-python> -m pytest -q -m oracle` (opt-in, deselected
+by default). `context-engine gate run` runs and records the first step: `[gate] command` in
+`context.toml` is `tools/gate_tests.py`, which picks `<test-python>` from `$PEASS_TEST_PYTHON`,
+else the first line of the gitignored `.context-engine/test-python`, else `python` on PATH, and
+fails (exit 2) when the one named is not a file. On a new machine write that pointer once, e.g.
+`C:/Users/<you>/anaconda3/envs/python-peass/python.exe`. A commit of only records and prose needs
+`context-engine lint` alone.
