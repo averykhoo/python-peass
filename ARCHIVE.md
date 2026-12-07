@@ -1,5 +1,7 @@
 # archive
 
+LIVING: append-only, an entry added as each item settles; none is rewritten.
+
 Settled work: investigations that are root-caused, fixes that have landed, and options
 deliberately declined. Nothing here is open — it lives outside the board so the handoff
 list stays short, and it is kept rather than deleted because the reasoning is what stops
