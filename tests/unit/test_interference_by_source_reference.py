@@ -34,7 +34,6 @@ from peass.backend_numpy.decomposition import extract_target_spatial_distortion_
 
 FS = 8000
 SPLIT = DecompositionConfiguration(return_interference_by_source=True)
-PARTS = ("true_target", "target_distortion", "interference", "artifacts")
 
 
 # --------------------------------------------------------------------------- #
@@ -285,38 +284,6 @@ def test_a_source_absent_from_the_estimate_gets_a_zero_part():
 
 def _tensor(torch, x):
     return torch.from_numpy(np.ascontiguousarray(x))
-
-
-@pytest.mark.unit
-@pytest.mark.parametrize("backend", ["numpy", "torch"])
-@pytest.mark.parametrize("channels", [1, 2])
-def test_parts_add_up_and_the_default_is_untouched(backend, channels):
-    """Additivity (sum of parts == interference) and the default four components
-    bit-for-bit, for both backends. Additivity is to roundoff, not exact: the
-    library computes `interference` as sum(projections) - spatial - true, the parts
-    as projections[1:], so the two round differently. Measured 2026-12-06, max abs
-    error / max |interference|: numpy 6.8e-16 / 5.9e-16, torch 5.5e-16 / 5.9e-16
-    (mono / stereo)."""
-    refs = _refs(3, channels, seed=20 + channels)
-    estimate = refs[0] + 0.4 * refs[1] + 0.2 * refs[2] + 0.05 * _refs(1, channels, seed=99)[0]
-    if backend == "torch":
-        torch = pytest.importorskip("torch")
-        refs_in, est_in = [_tensor(torch, r) for r in refs], _tensor(torch, estimate)
-        def to_np(x):
-            return x.detach().cpu().numpy()
-    else:
-        refs_in, est_in = refs, estimate
-        def to_np(x):
-            return x
-    stock = _decompose(refs_in, est_in)
-    split = _decompose(refs_in, est_in, SPLIT)
-    assert stock.interference_by_source is None
-    for name in PARTS:
-        assert np.array_equal(to_np(getattr(stock, name)), to_np(getattr(split, name))), name
-    parts, interference = to_np(split.interference_by_source), to_np(split.interference)
-    assert parts.shape == (len(estimate), channels, len(refs) - 1)
-    deviation = np.max(np.abs(parts.sum(axis=2) - interference)) / np.max(np.abs(interference))
-    assert deviation < 1e-12, deviation
 
 
 # --------------------------------------------------------------------------- #

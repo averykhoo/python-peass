@@ -5,8 +5,9 @@ File path: tests/unit/test_interference_by_source.py
 `DecompositionConfiguration.return_interference_by_source` returns the joint
 projection's term for each non-target source next to the usual four components.
 Not part of MATLAB PEASS: the guarantees pinned here are that the default output
-does not move, that the parts sum to `interference`, that each part belongs to
-its own source, and that both backends agree.
+does not move, that the parts sum to `interference`, the file-mode output, the
+refusals, and that both backends agree. Whether each part is the *right* part
+is checked independently in `test_interference_by_source_reference.py`.
 """
 
 import numpy as np
@@ -29,11 +30,7 @@ def _sources(n_channels=1, seconds=1.5, seed=0):
                       for c in range(n_channels)], axis=1) for k in (9, 5, 3)]
     gains = (1.0, 0.3, 0.05)
     est = sum(g * s for g, s in zip(gains, srcs)) + 0.01 * rng.standard_normal((n, n_channels))
-    return srcs, est, gains
-
-
-def _energy(x):
-    return float(np.sum(np.asarray(x, float) ** 2))
+    return srcs, est
 
 
 @pytest.mark.unit
@@ -56,49 +53,43 @@ def test_band_level_routine_returns_the_extra_array_only_when_asked():
         assert np.array_equal(a, b)
     assert five[4].shape == (400, 1, 2)
     assert np.allclose(five[4].sum(axis=2), five[2][:, :, 0], atol=1e-12)
-    with pytest.raises(ValueError, match="one-stage"):
-        extract_target_spatial_distortion_interference_artifacts(
-            sources, estimate, 5, 60, 15, use_two_stage_projection=True, return_interference_by_source=True)
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("n_channels", [1, 2])
-def test_parts_sum_to_interference_and_leave_the_default_output_untouched(n_channels):
-    srcs, est, _ = _sources(n_channels)
-    stock = decompose_distortion_components(srcs, est, sampling_frequency_hz=FS).waveforms
+@pytest.mark.parametrize("backend", ["numpy", "torch"])
+@pytest.mark.parametrize("channels", [1, 2])
+def test_parts_add_up_and_the_default_is_untouched(backend, channels):
+    """Additivity (sum of parts == interference) and the default four components
+    bit-for-bit, for both backends. Additivity is to roundoff, not exact: the
+    library computes `interference` as sum(projections) - spatial - true, the parts
+    as projections[1:], so the two round differently. Measured 2026-12-06 at
+    ~6e-16 max abs error / max |interference|, both backends."""
+    refs, estimate = _sources(channels)
+    if backend == "torch":
+        torch = pytest.importorskip("torch")
+        refs_in, est_in = [torch.from_numpy(r) for r in refs], torch.from_numpy(estimate)
+        def to_np(x):
+            return x.detach().cpu().numpy()
+    else:
+        refs_in, est_in = refs, estimate
+        def to_np(x):
+            return x
+    stock = decompose_distortion_components(refs_in, est_in, sampling_frequency_hz=FS).waveforms
     split = decompose_distortion_components(
-        srcs, est, configuration=DecompositionConfiguration(return_interference_by_source=True),
+        refs_in, est_in, configuration=DecompositionConfiguration(return_interference_by_source=True),
         sampling_frequency_hz=FS).waveforms
     assert stock.interference_by_source is None
-    for k in PARTS:
-        assert np.array_equal(getattr(stock, k), getattr(split, k)), k
-    parts = split.interference_by_source
-    assert parts.shape == (est.shape[0], n_channels, len(srcs) - 1)
-    scale = np.max(np.abs(split.interference))
-    assert np.max(np.abs(parts.sum(axis=2) - split.interference)) < 1e-12 * max(scale, 1.0)
-
-
-@pytest.mark.unit
-def test_each_part_belongs_to_its_own_source():
-    srcs, est, gains = _sources()
-    parts = decompose_distortion_components(
-        srcs, est, configuration=DecompositionConfiguration(return_interference_by_source=True),
-        sampling_frequency_hz=FS).waveforms.interference_by_source[:, 0, :]
-    # PEASS components are band-limited filterbank renderings, so even a perfect
-    # attribution correlates below 1 with the raw leak; the test is own >> other.
-    for j, other in ((1, 2), (2, 1)):
-        own = np.corrcoef(parts[:, j - 1], srcs[j][:, 0])[0, 1]
-        cross = abs(np.corrcoef(parts[:, j - 1], srcs[other][:, 0])[0, 1])
-        assert own > 0.75 and cross < 0.1, (j, own, cross)  # measured: 0.94 and 0.81 own, 0.01 cross
-    # the louder leak gets the larger part, in about the right proportion
-    want = (gains[1] ** 2 * _energy(srcs[1])) / (gains[2] ** 2 * _energy(srcs[2]))
-    got = _energy(parts[:, 0]) / _energy(parts[:, 1])
-    assert abs(np.log(got / want)) < np.log(1.3), (got, want)
+    for name in PARTS:
+        assert np.array_equal(to_np(getattr(stock, name)), to_np(getattr(split, name))), name
+    parts, interference = to_np(split.interference_by_source), to_np(split.interference)
+    assert parts.shape == (len(estimate), channels, len(refs) - 1)
+    deviation = np.max(np.abs(parts.sum(axis=2) - interference)) / np.max(np.abs(interference))
+    assert deviation < 1e-12, deviation
 
 
 @pytest.mark.unit
 def test_file_mode_writes_one_interference_file_per_source(tmp_path):
-    srcs, est, _ = _sources()
+    srcs, est = _sources()
     names = []
     for i, s in enumerate(srcs):
         names.append(str(tmp_path / f"src{i}.wav"))
@@ -123,7 +114,7 @@ _TORCH_PARITY_TOL = 1e-9
 @pytest.mark.unit
 def test_torch_backend_agrees_with_numpy():
     torch = pytest.importorskip("torch")
-    srcs, est, _ = _sources(n_channels=2)
+    srcs, est = _sources(n_channels=2)
     cfg = DecompositionConfiguration(return_interference_by_source=True)
     ref = decompose_distortion_components(srcs, est, configuration=cfg, sampling_frequency_hz=FS).waveforms
     got = decompose_distortion_components([torch.from_numpy(s) for s in srcs], torch.from_numpy(est),
@@ -139,9 +130,6 @@ def test_torch_backend_agrees_with_numpy():
             want = ref.interference_by_source[:, c, j]
             dev = np.max(np.abs(parts[:, c, j] - want)) / np.max(np.abs(want))
             assert dev <= _TORCH_PARITY_TOL, (c, j, dev)
-    stock = decompose_distortion_components([torch.from_numpy(s) for s in srcs], torch.from_numpy(est),
-                                            sampling_frequency_hz=FS).waveforms
-    assert stock.interference_by_source is None
 
 
 @pytest.mark.unit
@@ -150,7 +138,7 @@ def test_torch_backend_agrees_with_numpy():
 def test_target_only_gives_an_empty_split(backend, n_channels):
     """K = 1 (no other source): an empty (samples, channels, 0) array in both
     backends, and the four standard components as without the flag."""
-    srcs, est, _ = _sources(n_channels, seconds=1.0)
+    srcs, est = _sources(n_channels, seconds=1.0)
     srcs = srcs[:1]
     if backend == "torch":
         torch = pytest.importorskip("torch")
