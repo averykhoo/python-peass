@@ -17,3 +17,4 @@
 {"at": "2026-12-07T10:23:42+08:00", "session": "2026-12-07a", "actor": "claude-code/agent", "op": "new", "id": "PEA-16", "path": "tasks/PEA-16-reduce-turns-into-0-5-0-5-in-reduced-phase-exp.md", "fields": ["type", "id", "title", "brief", "pri", "state", "deps", "source", "created", "moved", "updated"], "mechanical": false}
 {"at": "2026-12-07T10:26:38+08:00", "session": "2026-12-07a", "actor": "claude-code/agent", "op": "session.close", "id": "2026-12-07a", "path": "docs/ledger/session-log.md", "fields": ["kind"], "mechanical": false}
 {"at": "2026-12-07T10:26:38+08:00", "session": "2026-12-07a", "actor": "claude-code/agent", "op": "banner.set", "id": "2026-12-07a", "path": "HANDOFF.md", "fields": ["banner"], "mechanical": false}
+{"at": "2026-12-07T11:26:26+08:00", "session": "2026-12-07b", "actor": "claude-code/claude-sonnet-5-5", "op": "session.start", "id": "2026-12-07b", "path": "docs/ledger/session-log.md", "fields": ["kind"], "mechanical": false}
