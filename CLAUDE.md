@@ -9,12 +9,18 @@ git rules come from your global `CLAUDE.md`; the rules below are this repo's own
 ## The engine
 
 `context-engine` runs from its own pinned, non-editable environment at `.context-engine/env/`
-(gitignored), never from this repo's test env. `<engine-python>` is its interpreter
-(`.context-engine/env/bin/python`, or `.context-engine/env/Scripts/python.exe` for a Windows
-venv) and `context-engine` means `<engine-python> -m context_engine`. On a clone, rebuild it at
-the pin, `<pin>` = `9062e76c87f294dcb2320fb95c00b06d81b97cdb`:
+(gitignored), never from this repo's test env. `<engine-python>` is its interpreter:
+`.context-engine/env/bin/python` (Linux, macOS), `.context-engine/env/Scripts/python.exe` (a venv
+on Windows) or `.context-engine/env/python.exe` (a conda `-p` env on Windows). An env kept
+elsewhere is named instead by a one-line `.context-engine/engine-python`, which the plugin reads
+first. `context-engine` means `<engine-python> -m context_engine`, with `CE_ACTOR` and `CE_SESSION`
+set in every command. On a clone, rebuild it at the pin,
+`<pin>` = `9062e76c87f294dcb2320fb95c00b06d81b97cdb`, from the repo root with any Python 3.12+
+(`<python3.12+>`: `python3.12` on Linux; on Windows a conda env's `python.exe` by full path, since
+bare `python` may be the Store stub; or skip the venv with
+`conda create -y -p .context-engine/env python=3.12`):
 
-    python3.12 -m venv .context-engine/env
+    <python3.12+> -m venv .context-engine/env
     <engine-python> -m pip install "context-engine @ git+https://github.com/averykhoo/context-engine@<pin>"
 
 ## Pushing and releasing
