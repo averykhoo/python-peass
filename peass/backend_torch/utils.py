@@ -239,7 +239,8 @@ def _reduced_phase_exp(
     move this change actually lands -- is 1.128e-11, and it is toward the true value, not
     away from it.
 
-    (``TODO.md`` and ``.scratch/handoff-2026-08-15/notes/p5_notes.md`` state the argument
+    (The old ``TODO.md`` (``git show 2ee457c:TODO.md``) and
+    ``.scratch/handoff-2026-08-15/notes/p5_notes.md`` state the argument
     reaches "~2.2e8 rad". That is wrong by three orders and must not be repeated: it
     would predict ~5e-8 of error, which nobody has ever measured, whereas
     ``2.2e-16 * 2.35e5 = 5.2e-11`` matches what was.)

@@ -8,8 +8,8 @@ Why not "time the old build, time the new build"
 ------------------------------------------------
 Wall-clock before/after cannot resolve a change worth less than ~10% on this
 machine: it drifts 6-8% between runs, and on three separate occasions an
-*untouched* backend appeared to move more than the touched one (TODO.md ground
-rule 3, ARCHIVE.md "The 2026-08-12 pass"). Anything that changes slowly during a
+*untouched* backend appeared to move more than the touched one (docs/perf-rules.md
+ground rule 3, ARCHIVE.md "The 2026-08-12 pass"). Anything that changes slowly during a
 session -- turbo/thermal state, another process waking up, the page cache
 filling -- lands entirely on whichever candidate happened to run during it.
 
@@ -76,7 +76,7 @@ Honest limitations
   a state that helps or hurts the other. Both candidates are also measured under
   each other's memory pressure, which is not the same as either running alone.
 * It measures wall time only. It says nothing about accuracy -- pair it with
-  `measure.py` / `compare.py`, which is the actual landing bar (TODO.md rule 2).
+  `measure.py` / `compare.py`, which is the actual landing bar (docs/perf-rules.md rule 2).
 * Both callables must be independently callable with no shared mutable state and
   no accumulating side effects (don't let one grow a cache the other reads), and
   should do enough work to clear the timer's resolution -- microsecond-scale

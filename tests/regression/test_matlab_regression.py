@@ -51,7 +51,7 @@ _GAIN_TOLERANCE = 1e-4
 # least-squares Gram's minimum eigenvalue is ~3.4e-10, so a 1-ULP perturbation
 # upstream arrives ~1e6 larger -- see ARCHIVE.md. Margins are deliberately generous
 # rather than snug: these are one machine's numbers, CI also runs ubuntu-latest, and
-# ground rule 3 in TODO.md exists because platform-specific observations have been
+# ground rule 3 in docs/perf-rules.md exists because platform-specific observations have been
 # written down here as universal invariants before.
 _MAX_CORRELATION_DEFICIT = {
     "true_target": 1e-5,

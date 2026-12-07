@@ -598,7 +598,7 @@ and `overall_perceptual_score` on this clip now reads `17.665620658898` rather t
 `17.6657362…` above. Neither frozen-capture gate touches this — the gate compares the tree
 against itself before the edits and says nothing about Numba-present versus Numba-absent — so
 the table stays flagged stale rather than being edited from memory. Re-measuring it is one
-run with `numba` importable and one without; it is the cheapest open job in `TODO.md`.
+run with `numba` importable and one without; it is the cheapest open job on the board (PEA-1).
 
 Callers on CUDA/MPS, callers that need a gradient, and installs without Numba fall back
 to the torch functions, which are unchanged; training is unaffected, because the
@@ -641,8 +641,8 @@ torch's default `float32` and `exp(∓iπ)` on it carried an ~8.7e-8 imaginary r
 of 2026-08-15 the grid is built at `float64` explicitly, which removes that term: getting
 either detail wrong now costs ~1e-16 rather than ~1e-7. That is an accuracy improvement
 with a consequence — the test's scalar bar no longer separates the right construction
-from the two wrong ones, and replacing it with explicit negative tests is tracked in
-`TODO.md`.
+from the two wrong ones, so it was replaced with explicit negative tests (2026-08-17,
+`ARCHIVE.md`).
 
 Taken together with the kernel fusion above, and measured as a pair against both
 changes turned off — `calculate_auditory_quality_features` **1.7466x, 95% CI [1.6608,

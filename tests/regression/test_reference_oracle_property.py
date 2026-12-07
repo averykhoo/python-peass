@@ -890,7 +890,8 @@ def test_a_linear_mix_collapses_two_components_to_the_noise_floor():
 def test_two_fir_related_sources_make_the_projection_ill_posed():
     """Trap 2, pinned -- and note this is MONO.
 
-    TODO.md and benchmarks/measure.py describe this trap as a second CHANNEL that is an
+    The old TODO.md (git show 2ee457c:TODO.md) and benchmarks/measure.py describe
+    this trap as a second CHANNEL that is an
     FIR-realisable image of the first. It arises just as readily between two SOURCES,
     with one channel: `sources = [x, 0.5*x]` makes the per-frame Gram singular, and the
     two implementations then pick different minimum-norm solutions.

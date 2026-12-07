@@ -51,7 +51,7 @@ Use `reference/` to answer "is it right". Use a capture to answer "what did I ju
 
 ## The workflow (this is the part that matters)
 
-Both halves come from `TODO.md`'s ground rules; `ARCHIVE.md` has the incidents that
+Both halves come from the ground rules in `docs/perf-rules.md`; `ARCHIVE.md` has the incidents that
 produced them.
 
 **Freeze the baseline before you start the series, and compare everything to that

@@ -17,7 +17,7 @@ Prints:
 
 Section 1 is the weakest part of this report and is kept only as a sanity check:
 whole-run wall clock cannot resolve a change worth less than ~10% on this
-machine (TODO.md ground rule 3). Use `ab.py` for the timing claim.
+machine (docs/perf-rules.md ground rule 3). Use `ab.py` for the timing claim.
 """
 
 import argparse

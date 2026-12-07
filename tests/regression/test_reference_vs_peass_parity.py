@@ -34,7 +34,7 @@ Two independent gain errors that happened to have similar magnitude would not
 cancel to nine digits.
 
 The bars below are what makes `reference/` usable as a live fuzzing oracle (see
-TODO.md, "Property-based testing against the reference") -- that item needs a
+ARCHIVE.md, "`hypothesis` live-oracle property suite") -- that item needs a
 tolerance, and until this test existed the tolerance would have been a guess.
 """
 
@@ -57,7 +57,7 @@ from reference.extractDistortionComponents import audioread
 #
 # Allowances are the next round number at least ~50x above the measured value in
 # the docstring table, sized for platform LAPACK/FFT variation -- CI also runs
-# ubuntu-latest, and ground rule 3 in TODO.md exists because one machine's
+# ubuntu-latest, and ground rule 3 in docs/perf-rules.md exists because one machine's
 # numbers have been written down here as universal invariants before.
 #
 #     component            measured     allowed    margin

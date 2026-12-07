@@ -179,7 +179,7 @@ def calculate_auditory_quality_features(
     # These `generate_auditory_internal_representation` calls are independent, and
     # an earlier note here suggested handing them to a ThreadPoolExecutor. Do not:
     # the library spawns no threads, no subprocesses and no multiprocessing (see
-    # TODO.md ground rule 1, and the Numba `prange` entry in ARCHIVE.md that was
+    # docs/perf-rules.md ground rule 1, and the Numba `prange` entry in ARCHIVE.md that was
     # measured at 1.8x and declined on exactly this basis). Speed here has to come
     # from efficiency, not from fanning out.
     #

@@ -1,10 +1,11 @@
 # archive
 
 Settled work: investigations that are root-caused, fixes that have landed, and options
-deliberately declined. Nothing here is open — it lives outside `TODO.md` so the handoff
+deliberately declined. Nothing here is open — it lives outside the board so the handoff
 list stays short, and it is kept rather than deleted because the reasoning is what stops
 the same ground being re-covered. Entries are append-only; if one is genuinely reopened,
-move it back to `TODO.md`.
+file it on the board again (`context-engine task new`). `TODO.md` below is the board's
+predecessor, retired 2026-12-07 (`git show 2ee457c:TODO.md`).
 
 ---
 

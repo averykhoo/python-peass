@@ -41,7 +41,7 @@ below instead, at their current-HEAD values.
 
 TIMING METHOD
 -------------
-TODO.md ground rule 3: sequential wall-clock on this machine drifts 6-8%, which
+docs/perf-rules.md ground rule 3: sequential wall-clock on this machine drifts 6-8%, which
 is why `ab.py` (Thue-Morse interleaved A/B) is the only quotable timing tool.
 Interleaving is impossible across git worktrees -- each candidate is a separate
 process against a separate checkout -- so this harness does the next best

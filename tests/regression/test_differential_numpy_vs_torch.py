@@ -181,7 +181,7 @@ _MAX_MIXER_GAIN_PARITY_PEAK_FRACTION = 1e-9
 # other LAPACK builds reassociate freely.
 #
 # These are one machine's numbers, CI also runs ubuntu-latest, and ground rule 3 in
-# TODO.md exists because platform-specific observations have been written down here as
+# docs/perf-rules.md exists because platform-specific observations have been written down here as
 # universal invariants before. The deficit floors were tightened from 0.95/0.98/0.99
 # on 2026-08-15.
 _MAX_ANALYSIS_BAND_DEFICIT = 1e-9

@@ -14,7 +14,7 @@ others, a soft nonlinearity and a little noise. numpy backend, default config.
 Timing: the two candidates alternate A B B A ... (`--repeats` rounds, each round
 A then B, then B then A), so slow drift on a shared machine lands on both. This
 is a coarse wall-clock comparison: the expected ratio is ~K, far above the ~10%
-this machine's drift hides (TODO.md ground rule 3); for anything closer use
+this machine's drift hides (docs/perf-rules.md ground rule 3); for anything closer use
 `benchmarks/ab.py`.
 
 Also reported, from the timed runs themselves: the target-order equivalence at
@@ -26,7 +26,7 @@ the peak traced allocation of one split call and of one default call. K default
 calls run one after another, so their peak is one call's peak.
 
 Threads: set OMP_NUM_THREADS / MKL_NUM_THREADS / OPENBLAS_NUM_THREADS before
-running; the library itself starts no threads (TODO.md ground rule 1).
+running; the library itself starts no threads (docs/perf-rules.md ground rule 1).
 """
 
 import argparse

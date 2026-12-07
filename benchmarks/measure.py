@@ -24,7 +24,7 @@ Sections
     tests/resources/database/exp01_*, using the nonlinear estimate described in
     ARCHIVE.md ("Decomposition: torch ~2.2x, numpy ~1.47x"), warmed, six repeats.
     These timings are a coarse signal only: this machine drifts 6-8% between
-    runs (TODO.md ground rule 3), so anything under ~10% needs `ab.py` instead.
+    runs (docs/perf-rules.md ground rule 3), so anything under ~10% needs `ab.py` instead.
 
 FROZEN CONVENTIONS (must not change between tags, or comparisons are meaningless)
     * nonlinear estimate:  est = tanh(3*mix)/3 + shaped noise,

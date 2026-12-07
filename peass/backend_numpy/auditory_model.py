@@ -68,7 +68,7 @@ try:
         **1.105x** CI [1.085, 1.124] on two separate runs, both AGREE. Those
         intervals do not overlap, which is worth reading as a warning rather
         than averaging away: `ab.py`'s CI covers within-run variation only, and
-        this machine drifts more than that between runs (TODO.md ground rule 3).
+        this machine drifts more than that between runs (docs/perf-rules.md ground rule 3).
         Call it 1.04-1.11x on the metric path, i.e. ~1-4% end-to-end.
         """
         num_bands, num_samples = subband_signals.shape
