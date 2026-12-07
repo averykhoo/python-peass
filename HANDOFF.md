@@ -10,6 +10,16 @@ repo's purpose, owner rules, lessons); `context-engine orient` generates the boa
 the open sessions, the push state and the last close's digest, so the banner never copies them
 (FRAMEWORK §5.1), and a close rewrites it only when a durable line changes.
 
+## Banner (2026-12-07a)
+
+- python-peass: a Python port of MATLAB PEASS v2.0.1 (source-separation quality), numpy and torch
+  backends.
+- The owner's go-ahead is needed for each push, PR, merge, version bump and PyPI release
+  (CLAUDE.md).
+- Measure deviation against the MATLAB reference, never against the last build; quote only
+  `benchmarks/ab.py` timings (docs/perf-rules.md).
+- The frozen perf baseline at `e960c5e` is never retaken.
+
 ## What is true now (2026-12-07)
 
 - **`main` holds everything through PR #8** (2026-12-07): the 2026-08-18 work (P5, the
