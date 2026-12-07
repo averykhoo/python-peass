@@ -7,3 +7,23 @@ papers/text/*.md text eol=lf
 
 # context-engine: two branches' op lines merge line by line (FRAMEWORK §5.5 rule 4)
 docs/ledger/ops.jsonl merge=union
+
+# context-engine (kit README § 2a, Line endings): the gate's content ids hash bytes, so a checkout
+# that writes CRLF where the engine writes LF stales a green run with no change. Keep context.toml
+# and every file the engine writes or compares with its kit LF in the working tree, whatever
+# core.autocrlf says. Nothing else is pinned (a whole-tree `* text=auto eol=lf` is the owner's call).
+context.toml text eol=lf
+CLAUDE.md text eol=lf
+HANDOFF.md text eol=lf
+docs/framework/** text eol=lf
+docs/runbooks/** text eol=lf
+docs/ledger/** text eol=lf
+docs/charter.md text eol=lf
+docs/criteria.md text eol=lf
+docs/invariants.md text eol=lf
+docs/decisions/** text eol=lf
+docs/stories/** text eol=lf
+docs/working/** text eol=lf
+docs/evidence/** text eol=lf
+docs/archive/** text eol=lf
+tasks/** text eol=lf
