@@ -4,12 +4,14 @@ id: PEA-1
 title: Re-measure Numba neutrality on the torch path
 brief: Do not write a test asserting which fields move
 pri: NOW
-state: open
+state: closed
 deps: []
 source: session 2026-12-07a
 created: 2026-12-07
-moved: 2026-12-07a
-updated: 2026-12-07a
+moved: 2026-12-12c
+updated: 2026-12-12c
+status: deprecated
+closed: 2026-12-12c
 ---
 
 # Re-measure Numba neutrality on the torch path
@@ -52,3 +54,5 @@ assertion would be fragile and would fail on the next unrelated ULP change.
 ## Log
 
 - 2026-12-07: moved from `TODO.md` at the context-engine adoption, its text unchanged; "this file", its sections and its numbered items mean `TODO.md` as of `2ee457c`.
+- 2026-12-12c (claude-code/claude-opus-5-5): 2026-12-12 measured at 99dc8fb, torch 2.14.0, CPython 3.10, MATLAB reference clip, torch backend, numba blocked via sys.modules['numba']=None: 4 of 8 scores differ (the four perceptual scores); the four energy ratios are bit-identical; max abs diff 1.085e-9 on overall_perceptual_score (6.1e-11 relative, differs at 10th significant digit). Independently verified digit for digit; reruns deterministic. README table and paragraph corrected; field set is not a contract. Evidence: docs/evidence/2026-12-12-pea-1-numba-neutrality.md (drivers in docs/evidence/2026-12-12-pea-1/).
+- 2026-12-12c (claude-code/claude-opus-5-5): closed: Re-measured 2026-12-12: 4 of 8 differ (perceptual scores), max 1.085e-9; README and HANDOFF corrected; evidence docs/evidence/2026-12-12-pea-1-numba-neutrality.md
