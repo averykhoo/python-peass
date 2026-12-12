@@ -4,6 +4,28 @@ Append-only, newest first, one entry per session (FRAMEWORK §7.1).
 
 ---
 
+## 2026-12-12d · kind: close
+
+- **continues:** 2026-12-12c
+- **rows:** none (read-only docs check before the PEA-4 release)
+- **receipts:**
+  - guards: gate not run (read-only, nothing changed); lint: clean
+  - read: README.md, HANDOFF.md, peass/config.py, pyproject.toml, docs/runbooks/release.md
+  - asked: none (no open questions)
+  - housekeeping: hk run close: 0 writes, 0 op log lines
+  - banner: kept 2026-12-07a
+- **summary** (the owner digest):
+  - Docs check for v2.0.1.6: README and docstrings current for return_interference_by_source. Gaps:
+    no release notes/CHANGELOG; README silent on segmentation_factor != 1 now raising (07ba346);
+    HANDOFF 'What is true now' dated 2026-12-07 and silent on unpushed state; Next session does not
+    lead with PEA-4. Report: .scratch/docs-check/report.md. 0 silent accepts.
+- **Still owed:**
+  - Docs gaps above: owner to say whether to fix before release
+  - Push 6aa7f43..427170d: owner's go; PEA-4 bump and PyPI: owner's go
+- **start head:** 427170d45e77887bdc8c887791bbca3bd91d5de3
+
+---
+
 ## 2026-12-12c · kind: close
 
 - **tasks:** PEA-1, PEA-4
