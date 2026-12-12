@@ -507,8 +507,9 @@ The folds themselves are a reassociation at 6.4e-16 of each component's peak end
 range reduction is a separate, strictly-improving accuracy change and is where P5's movement
 against the previous build lives: 2.3e-12 to 3.7e-12 of peak on the four components, toward
 truth. Against the frozen pre-series capture, numpy is exactly unmoved and **all eight torch
-correlations improved**; torch and numpy have now converged to the point that
-`overall_perceptual_score` is identical on both backends to twelve digits.
+correlations improved**; on `overall_perceptual_score` torch and numpy agree to ten significant digits
+(relative difference about 4e-11 with Numba present, 8e-11 absent, reference clip, measured
+2026-12-12; [evidence](docs/evidence/2026-12-12-numpy-vs-torch-overall.md)).
 
 One property is worth knowing before touching either half: the two matrices were **bitwise
 exact conjugates**, so their unreduced-exponential phase errors cancelled end to end.

@@ -3,13 +3,13 @@ type: Task
 id: PEA-4
 title: Version bump and PyPI release carrying return_interference_by_source
 brief: Each step needs the owner's explicit go-ahead
-pri: NEXT
+pri: NOW
 state: open
 deps: []
 source: session 2026-12-07a
 created: 2026-12-07
-moved: 2026-12-07a
-updated: 2026-12-07a
+moved: 2026-12-12c
+updated: 2026-12-12c
 ---
 
 # Version bump and PyPI release carrying return_interference_by_source
