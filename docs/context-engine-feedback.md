@@ -46,3 +46,24 @@ owner words; each item is the agent's finding.
 - **The kit does not ship this file.** Every adopted repo has a `docs/context-engine-feedback.md`
   with the same header, added by hand; this one was missing until the owner asked for it. `init`
   could create it, with its `CLAUDE.md` line.
+
+## 2026-12-12: the "MCP server not seen" notice with the plugin installed (engine pin 9062e76)
+
+Raised by: claude-code/claude-opus-5-5, 2026-12-12 (session 2026-12-12b), at the owner's request
+("Okay yes add the entry", 2026-12-12) after they asked whether the plugin was working.
+
+- **orient says "MCP server not seen" while the plugin's server is connected.** Session
+  2026-12-12a started with the plugin's `SessionStart` hook working and its
+  `mcp__plugin_context-engine_engine__*` tools available, yet orient still told the session to
+  register the server. The check only asks whether an MCP tool has ever run in this clone, and
+  work done through the CLI does not count, so a session that uses only the CLI keeps getting
+  the notice. One MCP `lint` call cleared it. orient could tell "not registered" apart from
+  "registered but not called yet" (for example from the plugin being enabled), and it should
+  never suggest `claude mcp add` when the plugin provides the server (the 2026-12-07 entry
+  covers the wrong remedy).
+- **The actor-mismatch warning on `session start` flips.** One `session start` in 2026-12-12a
+  ran as `claude-code/opus-5.5`, and the warning steered the session to
+  `claude-code/claude-opus-5-5`. The next `session start` (2026-12-12b), run as
+  `claude-code/claude-opus-5-5`, was then warned to switch back to `claude-code/opus-5.5`,
+  because that one op line now counts as this agent's signature. The warning could prefer the
+  signature with more op lines, or name both and let the session pick.
