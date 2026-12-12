@@ -4,6 +4,27 @@ Append-only, newest first, one entry per session (FRAMEWORK §7.1).
 
 ---
 
+## 2026-12-12a · kind: close
+
+- **rows:** none (git only: merged claude/recent-pr-review-gqcsfg into main, branch deleted)
+- **receipts:**
+  - guards: 664 passed, 49 skipped; lint: clean
+  - read: orient output; git log/diff origin/main...HEAD
+  - asked: none raised
+  - housekeeping: hk run close: 0 writes, 0 op log lines
+  - banner: kept 2026-12-07a
+- **summary** (the owner digest):
+  - Fast-forwarded main to 099d64c (the context-engine adoption branch) and pushed; CI Main Branch
+    Tests green
+  - Deleted claude/recent-pr-review-gqcsfg locally and on origin; working on main now
+- **Still owed:**
+  - Push this close commit on main: owner's go
+  - Restart Claude Code here so the plugin's hook and MCP server load
+  - DEC-1 review; charter goals; CI does not run context-engine lint
+- **start head:** 099d64cf3ac3d7986a170f05a666edc55352ce45
+
+---
+
 ## 2026-12-07d · kind: close
 
 - **follows:** 2026-12-07b

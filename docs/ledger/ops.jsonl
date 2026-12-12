@@ -28,3 +28,5 @@
 {"at": "2026-12-07T11:43:43+08:00", "session": "2026-12-07b", "actor": "claude-code/claude-sonnet-5-5", "op": "session.close", "id": "2026-12-07b", "path": "docs/ledger/session-log.md", "fields": ["kind"], "mechanical": false}
 {"at": "2026-12-07T14:28:34+08:00", "session": "2026-12-07d", "actor": "claude-code/claude-opus-5-5", "op": "session.start", "id": "2026-12-07d", "path": "docs/ledger/session-log.md", "fields": ["kind"], "mechanical": false}
 {"at": "2026-12-07T14:28:52+08:00", "session": "2026-12-07d", "actor": "claude-code/claude-opus-5-5", "op": "session.close", "id": "2026-12-07d", "path": "docs/ledger/session-log.md", "fields": ["kind"], "mechanical": false}
+{"at": "2026-12-12T13:59:38+08:00", "session": "2026-12-12a", "actor": "claude-code/opus-5.5", "op": "session.start", "id": "2026-12-12a", "path": "docs/ledger/session-log.md", "fields": ["kind"], "mechanical": false}
+{"at": "2026-12-12T14:17:27+08:00", "session": "2026-12-12a", "actor": "claude-code/claude-opus-5-5", "op": "session.close", "id": "2026-12-12a", "path": "docs/ledger/session-log.md", "fields": ["kind"], "mechanical": false}
