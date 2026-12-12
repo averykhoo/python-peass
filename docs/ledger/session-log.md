@@ -4,9 +4,21 @@ Append-only, newest first, one entry per session (FRAMEWORK §7.1).
 
 ---
 
-## 2026-12-12b · kind: open
+## 2026-12-12b · kind: close
 
-- **opened:** 2026-12-12T15:29:00+08:00 by claude-code/claude-opus-5-5
+- **rows:** none (docs only: docs/context-engine-feedback.md)
+- **receipts:**
+  - guards: gate not run (docs only); lint: clean
+  - read: docs/context-engine-feedback.md
+  - asked: none raised
+  - housekeeping: hk run close: 0 writes, 0 op log lines
+  - banner: kept 2026-12-07a
+- **summary** (the owner digest):
+  - docs/context-engine-feedback.md: new entry on orient's MCP-not-seen notice firing with the
+    plugin connected, and the flipping actor warning (3b1d88d)
+- **Still owed:**
+  - Push 6aa7f43, 3b1d88d and this close on main: owner's go
+  - DEC-1 review; charter goals; CI does not run context-engine lint
 - **start head:** 6aa7f4374b5fdd4d3adc16a8211f3cb615b6fa49
 
 ---
