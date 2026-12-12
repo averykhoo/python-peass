@@ -10,6 +10,8 @@
 
 A Python port of the **PEASS v2.0.1** (Perceptual Evaluation methods for Audio Source Separation) toolkit [1].
 
+Release notes are in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Installation
 
 For standard execution, you can install the package directly:
@@ -275,14 +277,15 @@ One selection is **opt-in and deselected by default**, so a normal run reports i
 `deselected` rather than skipped:
 
 ```bash
-pytest -m oracle          # ~40 s: fuzz both backends against reference/ as a live oracle
+pytest -m oracle          # ~1 minute: fuzz both backends against reference/ as a live oracle
 ```
 
 `tests/regression/test_reference_oracle_property.py` uses `hypothesis` (a `test` extra, and
 in `requirements.txt`) to draw inputs, decompose each one with `reference/`, and assert that
 both backends reproduce all four components within per-component, per-backend bars. It is
-deliberately **not** wired into CI. A command-line `-m` replaces the default one, so
-`pytest -m oracle` selects it and `pytest -m ""` clears the filter entirely.
+not part of a plain `pytest` run, but CI selects it explicitly (see "What CI actually
+covers" below). A command-line `-m` replaces the default one, so `pytest -m oracle` selects it
+and `pytest -m ""` clears the filter entirely.
 
 ### Regression Verification
 
@@ -357,7 +360,11 @@ backend is the numerical reference and matches the MATLAB toolbox very closely
 `3` to trade a little fidelity for ~25% faster decomposition — **values below `1` now raise
 `ValueError`** from `__post_init__`, as of 2026-08-18. They used to be accepted and silently
 produced O(1)-wrong output on the torch fast path, with the no-grad and gradient paths
-disagreeing; see `ARCHIVE.md`). The PyTorch backend is designed to be **fully
+disagreeing; see `ARCHIVE.md`). `DecompositionConfiguration.segmentation_factor` accepts
+only its default of `1`: any other value **raises `NotImplementedError`** from `__post_init__`
+(it used to be accepted and silently ignored). In MATLAB that option only splits the signal
+to relieve peak memory; the split path was never ported, so the signal is always decomposed in
+one piece (see `ARCHIVE.md`). The PyTorch backend is designed to be **fully
 differentiable** (usable inside a training loop): it replaces the hard
 non-linearities and IIR recursions of the reference with smooth, backprop-safe
 surrogates (softplus, FIR-truncated filters). As a result its outputs match the
@@ -787,26 +794,29 @@ pytest -n auto
 
 ### What CI actually covers
 
-Worth knowing before trusting a green tick, because the two workflows differ sharply:
+Worth knowing before trusting a green tick, because the workflows differ sharply:
 
 | workflow | trigger | coverage |
 | --- | --- | --- |
 | `branch-tests.yml` | push to any non-`main` branch | ubuntu, **3.14 only** |
-| `pr-tests.yml` | pull request | ubuntu 3.10 / 3.12 / 3.14, ubuntu 3.14 **without Numba**, windows 3.14 |
-| `main-tests.yml` | push to `main` | ubuntu 3.14 |
+| `pr-tests.yml` | pull request | ubuntu 3.10 / 3.12 / 3.14, ubuntu 3.14 **without Numba**, windows 3.14; the oracle suite on the ubuntu 3.14 Numba leg only |
+| `main-tests.yml` | push to `main` | ubuntu 3.14 with and without Numba; the oracle suite on both |
+| `release.yml` | tag `v*` | tag must be in `main` and match `peass.__version__`; ubuntu and windows x 3.10-3.14 x with and without Numba, plus macOS 3.12 and a no-torch, no-Numba leg; then build, smoke-test the wheel and publish |
 
-A green branch run is therefore weaker evidence than it looks. Two paths it cannot
+A green branch run is therefore weaker evidence than it looks. Three things it cannot
 exercise at all:
 
 - **The TorchScript path.** `torch.jit.script` is unsupported on Python 3.14, so the
   guarded scripting in `backend_torch/auditory_model.py` fails there and the eager
-  fallback runs. Only the PR job's 3.10 and 3.12 legs actually script the adaptation
-  loop — i.e. only a PR verifies the faster of the two fallback paths, and only a PR
-  can catch a `jit.script` deprecation warning escaping the scoped filter.
-- **The Numba-free fallback**, which only the `remove-numba` PR leg covers.
-- **The `-m oracle` property suite**, which no workflow reselects — by decision, not by
-  oversight. It is the only test that checks the backends' output *content* against an
-  independent implementation rather than its form, and it runs locally or not at all.
+  fallback runs. Only the pre-3.14 legs actually script the adaptation loop (a PR: 3.10 and 3.12;
+  a release: 3.10-3.13 and macOS 3.12) — i.e. only a PR or a release verifies the faster of the
+  two fallback paths, and only they can catch a `jit.script` deprecation warning escaping the scoped filter.
+- **The Numba-free fallback**, which only the `remove-numba` legs of a PR, of `main` and of a release cover.
+- **The `-m oracle` property suite**, which a branch run does not select. It is the only
+  test that checks the backends' output *content* against an independent implementation
+  rather than its form. A pull request runs it on one leg and a push to `main` on both Numba
+  legs; `hypothesis` draws its own seeds there, so a run can go red for a latent bug the
+  change did not introduce.
 
 Open a pull request before merging anything that touches those paths. As a bonus, the
 `remove-numba` leg doubles as an independent measurement of the Numba speedup: on
@@ -826,7 +836,7 @@ deliberate, and **not fixed**.
 
 The cause is resampler filter normalization. `scipy.signal.firwin` defaults to
 `scale=True`, which normalizes the Kaiser-windowed sinc to exactly unit DC gain
-(`peass/backend_numpy/gammatone.py:811`, `peass/backend_torch/utils.py:85`). MATLAB's
+(the `firwin` calls in `get_resample_filter` in `peass/backend_numpy/gammatone.py` and in `get_resample_filter_torch` in `peass/backend_torch/utils.py`). MATLAB's
 `resample` filter is *not* DC-normalized; its raw DC gain is 0.9993253. The decomposition
 performs four resamples per signal path (16k→24k, decimate by `Ndec`, interpolate by
 `Ndec`, 24k→16k), so MATLAB accumulates:

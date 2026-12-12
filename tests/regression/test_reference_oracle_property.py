@@ -29,8 +29,9 @@ WHY IT IS OPT-IN
     figure as the per-example cost and overstated the budget by ~10x. It is fixed here.)
     It is opt-in because it is a LIVE oracle whose cost scales with `PEASS_ORACLE_EXAMPLES`
     and whose value is in being run deliberately, not because it is expensive. It carries
-    the `oracle` marker, which `pyproject.toml` deselects by default, and NOTHING in
-    `.github/workflows/` reselects it -- that is intentional (decision 2026-08-17). Opt in
+    the `oracle` marker, which `pyproject.toml` deselects by default; since 2026-09-15 the CI
+    workflows select it explicitly (`run-oracle` in `.github/workflows/`: one pull-request leg,
+    and both Numba legs on a push to `main`). Opt in locally
     with `pytest -m oracle`; size it with `PEASS_ORACLE_EXAMPLES`. See "RUNNING IT" below.
 
 WHAT IS DELIBERATELY EXCLUDED, AND WHY

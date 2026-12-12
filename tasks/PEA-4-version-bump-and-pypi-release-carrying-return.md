@@ -9,7 +9,7 @@ deps: []
 source: session 2026-12-07a
 created: 2026-12-07
 moved: 2026-12-12c
-updated: 2026-12-12c
+updated: 2026-12-12e
 ---
 
 # Version bump and PyPI release carrying return_interference_by_source
@@ -28,3 +28,4 @@ bullet once it is released.
 ## Log
 
 - 2026-12-07: moved from `TODO.md` at the context-engine adoption, its text unchanged; "this file", its sections and its numbered items mean `TODO.md` as of `2ee457c`.
+- 2026-12-12e (claude-code/claude-opus-5-5): 2026-12-12e: owner asked for a full docs pass before the release (gaps in 2026-12-12d close); doing it before the bump

@@ -40,7 +40,7 @@ torch = [
 # Dev/test only. Nothing under `peass/` imports any of these, and nothing here is
 # needed to *use* the library -- `pip install python-peass` is unaffected.
 # `hypothesis` drives tests/regression/test_reference_oracle_property.py, which
-# fuzzes `peass/` against `reference/` as a live oracle. Opt-in only, never in CI:
+# fuzzes `peass/` against `reference/` as a live oracle. Opt-in locally; CI selects it explicitly (run-oracle):
 # see the `oracle` marker below. The floor is nominal -- everything used is far
 # older than it.
 test = [
@@ -75,8 +75,8 @@ norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules"
 # Measured in the strategy box (mono, 2 sources, 8/16 kHz, 0.25-0.75 s) a call is
 # ~0.3-1.2 s, so the whole `-m oracle` selection is a ~1 minute local job at the default
 # 40 examples. It is opt-in because it is a *live oracle* whose cost scales with
-# `PEASS_ORACLE_EXAMPLES`, not because it is expensive -- and it is deliberately NOT in
-# CI: nothing in `.github/workflows/` reselects this marker.
+# `PEASS_ORACLE_EXAMPLES`, not because it is expensive. A plain `pytest` never runs it; CI
+# reselects it with `-m oracle` (`run-oracle` in `.github/workflows/template-test.yml`).
 # A command-line `-m` REPLACES this one (last `-m` wins), so `pytest -m oracle` is the
 # opt-in and `pytest -m ""` clears the filter entirely.
 addopts = ["-m", "not oracle"]
