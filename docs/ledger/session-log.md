@@ -4,9 +4,25 @@ Append-only, newest first, one entry per session (FRAMEWORK §7.1).
 
 ---
 
-## 2026-12-12c · kind: open
+## 2026-12-12c · kind: close
 
-- **opened:** 2026-12-12T15:42:08+08:00 by claude-code/claude-opus-5-5
+- **tasks:** PEA-1, PEA-4
+- **rows:** PEA-1: closed (2a135c8, 09fcb79); PEA-4: promoted NEXT -> NOW, owner's pick
+- **receipts:**
+  - guards: gate PASSED in 388.7s (664 passed, 49 skipped) on g1/code:f9ad9476dcc75a52; lint: clean
+  - read: HANDOFF.md, README.md, docs/evidence/2026-12-12-*
+  - asked: none (no open questions)
+  - housekeeping: hk run close: 0 writes, 0 op log lines
+  - banner: kept 2026-12-07a
+- **summary** (the owner digest):
+  - PEA-1 done: Numba neutrality re-measured on torch, 4 of 8 scores differ by 1.1e-9 at most
+    (09fcb79). README: numpy vs torch overall agree to ten significant digits, not twelve; evidence
+    committed (3c2dd6d). PEA-4 (release) promoted to NOW on the owner's word. 0 silent accepts.
+- **Still owed:**
+  - Push 6aa7f43..3c2dd6d and this close on main: owner's go
+  - PEA-4 release: version bump to 2.0.1.6 and PyPI, each needs the owner's go
+  - PEA-1 closed without a stated residual risk
+  - DEC-1 review; charter goals; CI does not run context-engine lint
 - **start head:** 99dc8fbb0bd321863444883c54e13e99f4f749eb
 
 ---
