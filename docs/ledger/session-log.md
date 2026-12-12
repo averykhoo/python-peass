@@ -4,12 +4,28 @@ Append-only, newest first, one entry per session (FRAMEWORK §7.1).
 
 ---
 
-## 2026-12-12e · kind: open
+## 2026-12-12e · kind: close
 
-- **opened:** 2026-12-12T21:01:53+08:00 by claude-code/claude-opus-5-5
 - **follows:** 2026-12-12d
-- **start head:** 0c4f314631b67c97a6f07a1fcf46d462e2114f00
 - **tasks:** PEA-4
+- **rows:** PEA-4: open, still NOW; docs pass done ahead of the bump (owner asked, DEC-2)
+- **receipts:**
+  - guards: gate PASSED in 361.9s (664 passed, 49 skipped, 5 deselected, 1 warning) on
+    g1/code:4f53f84094b45a18; lint: clean
+  - read: README.md, HANDOFF.md, CHANGELOG.md, .github/workflows/*.yml, peass/config.py
+  - asked: none (ASK-1 filed already answered in chat)
+  - housekeeping: hk run close: 0 writes, 0 op log lines
+  - banner: kept 2026-12-07a
+- **summary** (the owner digest):
+  - Full docs pass for v2.0.1.6 (DEC-2, owner's words via ASK-1): new CHANGELOG.md; README notes
+    segmentation_factor != 1 raises, oracle-in-CI and CI table fixed, stale line refs fixed; HANDOFF
+    current to 2026-12-12; pyproject comments and one test docstring corrected. Two verifier rounds
+    (FAIL 7, FAIL 2), all fixed. 0 silent accepts.
+- **Still owed:**
+  - Push main (10+ commits ahead of origin/main): owner's go
+  - PEA-4: bump to 2.0.1.6, date the CHANGELOG heading, tag, PyPI: each needs the owner's go
+  - DEC-1 review; charter goals; CI does not run context-engine lint
+- **start head:** 0c4f314631b67c97a6f07a1fcf46d462e2114f00
 
 ---
 
