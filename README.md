@@ -567,38 +567,30 @@ that impulse response comes from. They are the same filter to
 `fs`, so the truncation sits twelve orders below float64 eps at every rate — and
 against a ~106-bit double-double oracle the recurrence is the *more* accurate of the
 two (1.96e-16 worst absolute against the FFT path's 4.31e-16). What it costs is
-Numba-neutrality. Scoring the reference clip with Numba present and absent, **3 of the
-8 reported scores now differ**, where before the fusion all 8 compared equal with `==`:
+Numba-neutrality. Re-measured 2026-12-12 at `99dc8fb` (torch 2.14.0, CPython 3.10), scoring
+the reference clip with Numba present and absent: **4 of the 8 reported scores differ**
+(the four perceptual scores), where before the fusion all 8 compared equal with `==`:
 
 | score | Numba present | Numba absent | delta | relative |
 | --- | --- | --- | --- | --- |
-| `overall_perceptual_score` | 17.665736258846312 | 17.665736256729744 | +2.117e-09 | 1.2e-10 |
-| `interference_perceptual_score` | 20.484476217617885 | 20.484476217625293 | -7.407e-12 | 3.6e-13 |
-| `artifact_perceptual_score` | 76.30118899632163 | 76.30118899634628 | -2.466e-11 | 3.2e-13 |
+| `overall_perceptual_score` | 17.66562065966527 | 17.665620658580533 | +1.085e-09 | 6.1e-11 |
+| `target_perceptual_score` | 60.99054480458514 | 60.990544804568906 | +1.624e-11 | 2.7e-13 |
+| `interference_perceptual_score` | 20.48411193344256 | 20.48411193343515 | +7.411e-12 | 3.6e-13 |
+| `artifact_perceptual_score` | 76.30119318613195 | 76.3011931861114 | +2.055e-11 | 2.7e-13 |
 
-The other five are bit-identical between the two runs. (With only the fusion and not
-the real-output analysis path below, it was 2 of 8: `target_perceptual_score`
-+4.328e-11 and `artifact_perceptual_score` -8.214e-12. Which fields move, and by how
-much, is not stable under unrelated ULP-level changes upstream — the *fact* that some
-do is the durable part.) These are roundoff on a 0-100 scale, but they are a difference
-where there was none, so installing or removing the optional `numba` extra no longer
-guarantees the last digits of a score are untouched.
-
-**Read that table as an illustration, not as a current measurement.** It was taken before
-the 2026-08-15 decomposition pass, which moved torch numerics in three separate places
-(the solver ridge, the `float64` frequency grid, the ~1 ULP padless polyphase), so which
-three of the eight scores differ has very likely changed again. It has not been
-re-measured. The durable claim is the one above and it is unaffected: *some* scores
-differ, by ~1e-9 or less. Do not treat the specific field set as a contract, here or in a
-test.
-
-Still not re-measured as of 2026-08-18, and now stale in the values as well as in the field
-set: torch numerics moved a third time when the gammatone modulation phase was range-reduced,
-and `overall_perceptual_score` on this clip now reads `17.665620658898` rather than the
-`17.6657362…` above. Neither frozen-capture gate touches this — the gate compares the tree
-against itself before the edits and says nothing about Numba-present versus Numba-absent — so
-the table stays flagged stale rather than being edited from memory. Re-measuring it is one
-run with `numba` importable and one without; it is the cheapest open job on the board (PEA-1).
+The four energy ratios (`source_to_distortion_ratio`, `source_to_spatial_distortion_ratio`,
+`source_to_interference_ratio`, `source_to_artifacts_ratio`) are bit-identical between the two
+runs. The largest difference is 1.085e-9 on `overall_perceptual_score`, so it is *not*
+identical to twelve digits: it differs at the 10th significant digit. Setup, the proof that
+Numba was present or absent and that the torch backend ran, the determinism check and the
+limits are in
+[`docs/evidence/2026-12-12-pea-1-numba-neutrality.md`](docs/evidence/2026-12-12-pea-1-numba-neutrality.md).
+Which fields move, and by how much, is not stable under unrelated ULP-level changes upstream
+(an earlier measurement gave 3 of 8, and 2 of 8 with the fusion alone) — the *fact* that some
+do is the durable part. These are roundoff on a 0-100 scale, but they are a difference where
+there was none, so installing or removing the optional `numba` extra no longer guarantees the
+last digits of a score are untouched. **The set of fields that move is not a contract, here or
+in a test: do not assert it.**
 
 Callers on CUDA/MPS, callers that need a gradient, and installs without Numba fall back
 to the torch functions, which are unchanged; training is unaffected, because the

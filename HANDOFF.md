@@ -32,8 +32,9 @@ the open sessions, the push state and the last close's digest, so the banner nev
   `baseline_wav/`, captured at `e960c5e`, with the post-P5 `p5` capture beside it.
   `benchmarks/results/` is gitignored, so it exists only on the machine that took it
   (`docs/perf-rules.md`, "Picking this up", item 1).
-- **Numba-neutrality has not been re-measured since P5**, so the field set in PEA-1 and README's
-  table are stale until PEA-1 is done.
+- **Numba-neutrality was re-measured 2026-12-12** at `99dc8fb` (torch 2.14.0): 4 of 8 differ, the four
+  perceptual scores; max 1.085e-9. README's table is current (evidence:
+  `docs/evidence/2026-12-12-pea-1-numba-neutrality.md`). The field set is not a contract.
 - **The repo adopted `context-engine` on 2026-12-07**, pinned at `9062e76` (framework 0.6). The
   charter (`docs/charter.md`) is still the kit's skeleton: it needs the owner's goals.
 
@@ -41,4 +42,5 @@ the open sessions, the push state and the last close's digest, so the banner nev
 
 - Fill `docs/charter.md` with the owner (goals, anti-goals, mandates), then set the board's
   `goals`.
-- The top of the board is PEA-1 (Numba neutrality): one scoring run with `numba` and one without.
+- PEA-1 (Numba neutrality) is done (2026-12-12); the board's next items are PEA-2, PEA-3 and
+  PEA-4 (the release).
